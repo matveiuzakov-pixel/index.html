@@ -1,0 +1,425 @@
+#   
+<!DOCTYPE html>  
+<html lang="ru">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">  
+<title>Speed Drive — City v11</title>  
+<style>  
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-user-select:none; font-family:'Arial Black', Arial, sans-serif; }  
+  html, body { width:100%; height:100%; overflow:hidden; background:#000; color:#fff; touch-action:none; }  
+  #game { position:fixed; inset:0; }  
+  
+  #splash-dexi { position:fixed; inset:0; z-index:300; overflow:hidden; background:linear-gradient(135deg,#0a0000 0%,#1a0020 25%,#000a1a 50%,#0a0020 75%,#000 100%); background-size:400% 400%; animation:bgShift 12s ease infinite; display:flex; flex-direction:column; align-items:center; justify-content:center; }  
+  @keyframes bgShift { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }  
+  .nebula { position:absolute; border-radius:50%; pointer-events:none; filter:blur(50px); opacity:.55; }  
+  .nebula-1 { width:300px; height:300px; top:-50px; left:-80px; background:radial-gradient(circle,#ff2266 0%,transparent 70%); animation:nebulaFloat1 18s infinite ease-in-out; }  
+  .nebula-2 { width:280px; height:280px; bottom:-60px; right:-70px; background:radial-gradient(circle,#2266ff 0%,transparent 70%); animation:nebulaFloat2 20s infinite ease-in-out; }  
+  .nebula-3 { width:260px; height:260px; bottom:30%; left:50%; background:radial-gradient(circle,#aa22ff 0%,transparent 70%); animation:nebulaFloat3 22s infinite ease-in-out; }  
+  @keyframes nebulaFloat1{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(40px,30px) scale(1.15);}}  
+  @keyframes nebulaFloat2{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-30px,-40px) scale(1.1);}}  
+  @keyframes nebulaFloat3{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.2) rotate(20deg);}}  
+  #stars-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }  
+  .planet { position:absolute; border-radius:50%; pointer-events:none; }  
+  .planet-1 { width:80px; height:80px; top:15%; left:12%; background:radial-gradient(circle at 30% 30%,#ff8866,#cc2244 50%,#440011 100%); box-shadow:0 0 40px rgba(255,100,80,.7); animation:planetRotate1 20s infinite linear; }  
+  .planet-2 { width:60px; height:60px; top:22%; right:14%; background:radial-gradient(circle at 30% 30%,#88ccff,#2266cc 50%,#001144 100%); box-shadow:0 0 35px rgba(100,180,255,.7); animation:planetRotate2 18s infinite linear; }  
+  .planet-3 { width:40px; height:40px; bottom:18%; left:20%; background:radial-gradient(circle at 30% 30%,#ffeeaa,#ccaa44 50%,#332200 100%); box-shadow:0 0 25px rgba(255,220,100,.6); animation:planetRotate3 15s infinite linear; }  
+  .planet-4 { width:55px; height:55px; bottom:22%; right:18%; background:radial-gradient(circle at 30% 30%,#cc88ff,#6622cc 50%,#110044 100%); box-shadow:0 0 30px rgba(180,100,255,.7); animation:planetRotate4 16s infinite linear; }  
+  @keyframes planetRotate1{0%,100%{transform:translate(0,0);}50%{transform:translate(20px,15px);}}  
+  @keyframes planetRotate2{0%,100%{transform:translate(0,0);}50%{transform:translate(-15px,20px);}}  
+  @keyframes planetRotate3{0%,100%{transform:translate(0,0);}50%{transform:translate(15px,-10px);}}  
+  @keyframes planetRotate4{0%,100%{transform:translate(0,0);}50%{transform:translate(-20px,-15px);}}  
+  .dexi-logo { width:140px; height:140px; background:#b80000; border-radius:30px; display:flex; align-items:center; justify-content:center; position:relative; margin-bottom:18px; animation:dexiSpin .9s ease-out,dexiPulse 1.4s .9s infinite ease-in-out; box-shadow:0 0 45px rgba(184,0,0,.9),0 0 90px rgba(255,0,0,.4); z-index:2; }  
+  @keyframes dexiSpin{0%{transform:rotate(-180deg) scale(.1);opacity:0;}100%{transform:rotate(0) scale(1);opacity:1;}}  
+  @keyframes dexiPulse{0%,100%{transform:scale(1);box-shadow:0 0 30px rgba(184,0,0,.6);}50%{transform:scale(1.06);box-shadow:0 0 60px rgba(255,0,0,1);}}  
+  .dexi-d { font-size:70px; color:#000; font-weight:900; line-height:1; }  
+  .dexi-sym { position:absolute; color:#000; font-size:20px; font-weight:900; line-height:1; opacity:0; transform:translate(-50%,-50%); }  
+  .dexi-plus{top:12%;left:50%;animation:symIn .5s .4s forwards;}  
+  .dexi-hash{top:50%;left:12%;animation:symIn .5s .6s forwards;}  
+  .dexi-pct{top:50%;left:88%;animation:symIn .5s .8s forwards;}  
+  .dexi-at{top:88%;left:50%;animation:symIn .5s 1s forwards;}  
+  @keyframes symIn{0%{opacity:0;transform:translate(-50%,-50%) scale(0);}100%{opacity:1;transform:translate(-50%,-50%) scale(1);}}  
+  .dexi-title { font-size:22px; color:#fff; letter-spacing:3px; opacity:0; animation:fadeUp .8s 1.2s forwards; z-index:2; text-shadow:0 0 15px rgba(255,255,255,.8); }  
+  @keyframes fadeUp{0%{opacity:0;transform:translateY(20px);}100%{opacity:1;transform:translateY(0);}}  
+  .dexi-sub { color:#bbb; font-size:12px; margin-top:12px; animation:blink 1.2s infinite; font-family:Arial; z-index:2; }  
+  @keyframes blink{0%,100%{opacity:.4;}50%{opacity:1;}}  
+  
+  #start-screen { position:fixed; inset:0; z-index:200; display:none; overflow:hidden; background:linear-gradient(160deg,var(--menu-c1,#a8d0ff) 0%,var(--menu-c2,#7ab0e8) 30%,var(--menu-c3,#4a88d8) 60%,var(--menu-c4,#1a5ab8) 100%); }  
+  .menu-wave { position:absolute; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent); border-radius:50%; filter:blur(30px); }  
+  .menu-wave-1 { width:120%; height:300px; top:5%; left:-10%; transform:rotate(-15deg); animation:waveMove1 8s infinite ease-in-out; }  
+  .menu-wave-2 { width:120%; height:250px; top:35%; left:-10%; transform:rotate(-15deg); background:linear-gradient(90deg,transparent,rgba(0,40,120,.25),transparent); animation:waveMove2 10s infinite ease-in-out; }  
+  .menu-wave-3 { width:120%; height:280px; bottom:5%; left:-10%; transform:rotate(-15deg); animation:waveMove1 12s infinite ease-in-out reverse; }  
+  @keyframes waveMove1{0%,100%{transform:rotate(-15deg) translateX(0);}50%{transform:rotate(-15deg) translateX(40px);}}  
+  @keyframes waveMove2{0%,100%{transform:rotate(-15deg) translateX(0);}50%{transform:rotate(-15deg) translateX(-40px);}}  
+  #logo-block { position:absolute; top:20px; left:20px; background:var(--logo-bg,#00d8ff); padding:18px 28px; width:340px; box-shadow:0 4px 20px rgba(0,0,0,.3); }  
+  #logo-block .row { display:flex; align-items:center; gap:14px; }  
+  #logo-block h1 { font-size:44px; color:#000; letter-spacing:1px; line-height:1; text-shadow:2px 2px 0 rgba(0,0,0,.15); }  
+  .icon-wheel { font-size:46px; display:inline-block; animation:wheelSpin 2s linear infinite; }  
+  .icon-flag { font-size:46px; display:inline-block; animation:flagWave .8s infinite alternate; }  
+  @keyframes wheelSpin{0%{transform:rotate(0);}100%{transform:rotate(360deg);}}  
+  @keyframes flagWave{0%{transform:rotate(-8deg);}100%{transform:rotate(8deg);}}  
+  .version { position:absolute; top:25px; right:45px; font-size:36px; color:#0a1a3a; font-weight:900; letter-spacing:2px; }  
+  #menu-buttons { position:absolute; top:47%; left:50%; transform:translate(-50%,-50%); display:flex; gap:30px; flex-wrap:wrap; justify-content:center; padding:0 20px; }  
+  .menu-btn { background:var(--btn-bg,#00d0ff); border:none; padding:22px 40px; font-size:24px; font-weight:900; color:#000; cursor:pointer; transition:all .15s; min-width:280px; box-shadow:0 4px 15px rgba(0,0,0,.25); }  
+  .menu-btn:hover { transform:translateY(-4px) scale(1.03); filter:brightness(1.15); }  
+  #btn-continue { background:var(--btn-cont-bg,#7ab8d8); color:#0a2a4a; }  
+  #menu-warning { position:absolute; bottom:40px; left:50%; transform:translateX(-50%); text-align:center; color:#0a1a3a; font-size:18px; line-height:1.5; font-family:Arial; font-weight:bold; }  
+  
+  #speed-panel { position:fixed; top:150px; left:12px; width:170px; height:85px; z-index:60; display:none; background:rgba(0,0,0,.55); border:2px solid rgba(0,216,255,.6); border-radius:14px; box-shadow:0 0 15px rgba(0,0,0,.5); padding:5px; }  
+  #speed-panel canvas { width:100%; height:100%; display:block; }  
+  #money-panel { position:fixed; top:12px; right:16px; z-index:60; background:linear-gradient(180deg,rgba(0,30,15,.85),rgba(0,15,8,.85)); border-radius:16px; padding:10px 20px; font-size:20px; color:#00ff66; border:2px solid rgba(0,255,102,.5); box-shadow:0 0 15px rgba(0,255,102,.3); text-shadow:0 0 8px rgba(0,255,102,.8); }  
+  #side-buttons { position:fixed; top:60px; right:16px; z-index:61; display:flex; flex-direction:row; gap:8px; }  
+  .side-btn { width:44px; height:44px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#2a3a4a,#0a1520 75%); border:2px solid #00d8ff; color:#00d8ff; font-size:18px; padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 0 #0a3a4a,0 0 12px rgba(0,216,255,.4); }  
+  .side-btn:active { transform:translateY(2px); }  
+  .side-btn.exit-btn { border-color:#ff6666; color:#ff6666; }  
+  .side-btn.cam-btn { border-color:#ffcc00; color:#ffcc00; }  
+  .side-btn.radio-btn { border-color:#ff66cc; color:#ff66cc; }  
+  .side-btn.reset-btn { border-color:#00ff66; color:#00ff66; }  
+  .side-btn.pause-btn { border-color:#fff; color:#fff; }  
+  .side-btn.horn-btn { border-color:#ffaa00; color:#ffaa00; }  
+  .side-btn.ign-btn { border-color:#ff4444; color:#ff4444; }  
+  .side-btn.radio-active { background:radial-gradient(circle at 35% 30%,#ff88dd,#aa2288 75%); color:#fff; }  
+  #action-btn { position:fixed; bottom:190px; left:50%; transform:translateX(-50%); z-index:70; background:linear-gradient(180deg,#00ff66,#00aa44); border:3px solid #7fffaa; border-radius:16px; padding:14px 30px; font-size:18px; font-weight:900; color:#001a2a; cursor:pointer; box-shadow:0 5px 0 #006622,0 0 25px rgba(0,255,102,.6); display:none; }  
+  #action-btn:active { transform:translateX(-50%) translateY(3px); }  
+  #drink-btn { position:fixed; bottom:190px; right:110px; z-index:70; width:70px; height:70px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#3a5a7a,#0a1a2a 75%); border:3px solid #88ccff; display:none; align-items:center; justify-content:center; font-size:34px; cursor:pointer; box-shadow:0 4px 0 #0a2a4a,0 0 20px rgba(136,204,255,.6); }  
+  #drink-btn:active { transform:translateY(2px); }  
+  #drink-timer { position:fixed; bottom:150px; right:110px; z-index:70; color:#fff; font-size:16px; display:none; text-shadow:0 0 8px #000; }  
+  
+  #minimap { position:fixed; top:12px; left:12px; z-index:60; width:170px; height:130px; background:rgba(0,0,0,.6); border:2px solid rgba(0,216,255,.6); border-radius:14px; overflow:hidden; cursor:pointer; }  
+  #minimap canvas { width:100%; height:100%; display:block; }  
+  #minimap-label { position:absolute; bottom:4px; right:6px; font-size:10px; color:#8fd8ff; background:rgba(0,0,0,.7); padding:2px 6px; border-radius:6px; }  
+  
+  #bigmap { position:fixed; inset:0; z-index:150; background:rgba(0,0,0,.92); display:none; flex-direction:column; align-items:center; justify-content:center; }  
+  #bigmap-canvas { width:85vw; height:70vh; max-width:900px; max-height:600px; background:#1a2a3a; border:3px solid #00d8ff; border-radius:18px; cursor:crosshair; }  
+  #bigmap-title { color:#00d8ff; font-size:22px; margin-bottom:14px; letter-spacing:3px; }  
+  #bigmap-hint { color:#8fd8ff; font-size:14px; margin-top:14px; font-family:Arial; }  
+  #bigmap-close { position:absolute; top:20px; right:20px; background:#d00; color:#fff; border:2px solid #ff6666; border-radius:12px; padding:10px 20px; font-size:16px; font-weight:900; cursor:pointer; }  
+  
+  #pause-overlay { position:fixed; inset:0; z-index:120; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; flex-direction:column; padding:20px; }  
+  #pause-overlay .pause-title { font-size:52px; color:#fff; letter-spacing:8px; text-shadow:0 0 30px #00d8ff; margin-bottom:20px; }  
+  #pause-overlay .pause-settings { background:rgba(20,30,45,.95); border:2px solid #00d8ff; border-radius:18px; padding:20px 26px; max-width:700px; width:95%; max-height:60vh; overflow-y:auto; }  
+  #pause-overlay .setting-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px; }  
+  #pause-overlay .label { color:#8fd8ff; font-size:16px; font-family:Arial; min-width:170px; }  
+  #pause-overlay .palette { display:flex; gap:8px; flex-wrap:wrap; }  
+  #pause-overlay .palette button { width:34px; height:34px; border-radius:8px; border:2px solid rgba(255,255,255,.4); cursor:pointer; }  
+  #pause-overlay .weather-btn { background:rgba(0,216,255,.2); border:2px solid #00d8ff; color:#fff; border-radius:10px; padding:8px 16px; font-size:14px; cursor:pointer; }  
+  #pause-overlay .weather-btn.active { background:#00d8ff; color:#000; }  
+  #pause-overlay .resume-btn { background:linear-gradient(180deg,#00e0ff,#0090cc); border:2px solid #7ff0ff; border-radius:14px; padding:14px 40px; font-size:20px; font-weight:900; color:#001a2a; cursor:pointer; margin-top:20px; }  
+  
+  #nav-msg { position:fixed; top:150px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.85); padding:12px 24px; border-radius:14px; color:#ffcc00; font-size:18px; z-index:58; display:none; border:2px solid #ffcc00; text-align:center; font-weight:900; }  
+  #controls-left { position:fixed; bottom:20px; left:20px; z-index:55; display:flex; gap:16px; }  
+  #controls-right { position:fixed; bottom:20px; right:20px; z-index:55; display:flex; flex-direction:column; gap:16px; align-items:flex-end; }  
+  .ctrl-btn { width:84px; height:84px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#3a4a5a,#0a1520 75%); border:3px solid var(--ctrl-border,#00d8ff); color:var(--ctrl-color,#00e0ff); font-size:38px; font-weight:900; display:flex; align-items:center; justify-content:center; touch-action:none; cursor:pointer; box-shadow:0 5px 0 #0a3a4a,0 0 20px rgba(0,216,255,.5); text-shadow:0 0 10px var(--ctrl-color,#00d8ff); }  
+  .ctrl-btn.active { transform:translateY(3px); background:radial-gradient(circle at 35% 30%,var(--ctrl-color,#00d8ff),#005a7a 75%); color:#fff; }  
+  .ctrl-gas { width:104px; height:104px; font-size:42px; border-color:#00ff66; color:#00ff66; background:radial-gradient(circle at 35% 30%,#2a4a2a,#0a200a 75%); }  
+  .ctrl-gas.active { background:radial-gradient(circle at 35% 30%,#00ff66,#006a2a 75%); color:#fff; }  
+  .ctrl-brake { width:84px; height:84px; font-size:34px; border-color:#ff6644; color:#ff6644; background:radial-gradient(circle at 35% 30%,#4a2a1a,#200a00 75%); }  
+  .ctrl-brake.active { background:radial-gradient(circle at 35% 30%,#ff6644,#a02a1a 75%); color:#fff; }  
+  #walk-controls-left { position:fixed; bottom:20px; left:20px; z-index:56; display:none; width:140px; height:140px; border-radius:50%; background:radial-gradient(circle at 50% 50%,rgba(0,216,255,.15),rgba(0,0,0,.5) 75%); border:3px solid rgba(0,216,255,.6); touch-action:none; }  
+  #walk-joystick { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:60px; height:60px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#4a6a7a,#0a2540 75%); border:2px solid #00e0ff; pointer-events:none; }  
+  #walk-controls-right { position:fixed; bottom:20px; right:20px; z-index:56; display:none; }  
+  #jump-btn { width:104px; height:104px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#5a4a1a,#201500 75%); border:3px solid #ffcc00; display:flex; align-items:center; justify-content:center; color:#ffcc00; font-size:15px; font-weight:900; cursor:pointer; touch-action:none; }  
+  #jump-btn.active { transform:translateY(3px); background:radial-gradient(circle at 35% 30%,#ffcc00,#a07000 75%); color:#fff; }  
+  
+  #hint { position:fixed; bottom:130px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.75); padding:10px 24px; border-radius:12px; color:#fff; font-size:18px; z-index:58; display:none; border:2px solid #00e0ff; }  
+  #fps { position:fixed; bottom:8px; right:8px; font-size:12px; color:#8fd8ff; z-index:70; opacity:.6; font-family:Arial; }  
+  #radio-toast { position:fixed; top:105px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.85); padding:10px 22px; border-radius:12px; color:#ff66cc; font-size:15px; z-index:65; display:none; border:2px solid #ff66cc; font-weight:900; }  
+  #loading { position:fixed; inset:0; z-index:250; background:#000; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:20px; }  
+  #loading .loader { width:60px; height:60px; border:5px solid #333; border-top-color:#00d8ff; border-radius:50%; animation:spin 1s linear infinite; }  
+  @keyframes spin { to { transform:rotate(360deg); } }  
+  #error-msg { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,.9); padding:20px; border-radius:12px; border:2px solid #ff4444; color:#ff6666; font-size:16px; z-index:400; display:none; text-align:center; max-width:80vw; }  
+  #fuel-bar { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); width:200px; height:14px; background:rgba(0,0,0,.7); border:2px solid #00d8ff; border-radius:8px; overflow:hidden; z-index:60; display:none; }  
+  #fuel-fill { height:100%; width:100%; background:linear-gradient(90deg,#ff3333,#ffcc00,#00ff66); transition:width .3s; }  
+  #fuel-label { position:fixed; bottom:34px; left:50%; transform:translateX(-50%); font-size:11px; color:#8fd8ff; z-index:60; display:none; font-family:Arial; }  
+  
+  #shop-ui { position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:80; display:none; flex-direction:column; align-items:center; justify-content:center; padding:20px; }  
+  .shop-header { display:flex; justify-content:space-between; align-items:center; width:90%; max-width:900px; margin-bottom:14px; }  
+  #shop-title { color:#fff; font-size:26px; }  
+  #shop-close { background:#d00; color:#fff; border:2px solid #ff6666; border-radius:12px; padding:10px 22px; font-size:16px; font-weight:900; cursor:pointer; }  
+  #shop-tabs { display:flex; gap:8px; margin-bottom:16px; width:90%; max-width:900px; }  
+  .shop-tab { flex:1; background:rgba(0,216,255,.15); border:2px solid #00d8ff; color:#8fd8ff; border-radius:12px; padding:12px 16px; font-size:16px; font-weight:900; cursor:pointer; }  
+  .shop-tab.active { background:#00d8ff; color:#000; }  
+  #shop-content { background:rgba(20,30,45,.95); border:2px solid #00d8ff; border-radius:18px; padding:18px; width:90%; max-width:900px; height:65vh; overflow-y:auto; display:flex; gap:20px; flex-wrap:wrap; justify-content:center; }  
+  .car-card { background:rgba(40,60,85,.9); border:2px solid #2a4a6a; border-radius:14px; padding:14px; width:180px; display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; transition:.15s; }  
+  .car-card:hover { border-color:#00d8ff; transform:translateY(-3px); }  
+  .car-card.selected { border-color:#00ff66; background:rgba(0,80,40,.6); }  
+  .car-card .car-preview { width:140px; height:100px; border-radius:8px; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; font-size:40px; }  
+  .car-card .car-name { color:#fff; font-size:14px; font-weight:900; }  
+  .car-card .car-price { color:#00ff66; font-size:16px; font-weight:900; }  
+  .car-card .car-buy-btn { background:#00c8f0; border:none; border-radius:8px; padding:8px 14px; font-size:13px; font-weight:900; color:#001a2a; cursor:pointer; width:100%; }  
+  #car-preview-area { display:none; flex-direction:column; align-items:center; width:100%; }  
+  #car-preview-canvas { width:400px; height:240px; background:rgba(0,0,0,.5); border-radius:14px; border:2px solid #00d8ff; margin-bottom:12px; }  
+  #car-preview-name { color:#fff; font-size:22px; font-weight:900; margin-bottom:6px; }  
+  #car-preview-price { color:#00ff66; font-size:20px; font-weight:900; margin-bottom:6px; }  
+  #car-preview-stats { color:#8fd8ff; font-size:14px; margin-bottom:10px; text-align:center; }  
+  #car-preview-colors { display:flex; gap:8px; margin-bottom:14px; }  
+  #car-preview-colors button { width:32px; height:32px; border-radius:50%; border:2px solid rgba(255,255,255,.4); cursor:pointer; }  
+  #car-preview-buy { background:linear-gradient(180deg,#00ff66,#00aa44); border:3px solid #7fffaa; border-radius:16px; padding:16px 44px; font-size:22px; font-weight:900; color:#001a2a; cursor:pointer; box-shadow:0 6px 0 #006622,0 0 30px rgba(0,255,102,.5); }  
+  #car-preview-back { background:rgba(255,255,255,.15); border:2px solid #aaa; color:#fff; border-radius:10px; padding:8px 18px; font-size:14px; cursor:pointer; margin-top:12px; }  
+  .clothes-card { background:rgba(40,60,85,.9); border:2px solid #ff22aa; border-radius:14px; padding:14px; width:150px; display:flex; flex-direction:column; align-items:center; gap:8px; }  
+  .clothes-card .cl-icon { font-size:44px; }  
+  .clothes-card .cl-name { color:#fff; font-size:13px; font-weight:900; text-align:center; }  
+  .clothes-card .cl-price { color:#ff88cc; font-size:16px; font-weight:900; }  
+  .clothes-card .cl-buy { background:#ff22aa; border:none; border-radius:8px; padding:6px 14px; font-size:12px; font-weight:900; color:#fff; cursor:pointer; width:100%; }  
+  
+  #fuel-ui { position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:85; display:none; align-items:center; justify-content:center; flex-direction:column; }  
+  #fuel-ui .fuel-box { background:rgba(20,30,45,.95); border:2px solid #ff6600; border-radius:18px; padding:24px; width:400px; text-align:center; }  
+  #fuel-ui h2 { color:#ff6600; margin-bottom:16px; font-size:26px; }  
+  #fuel-ui .fuel-label { color:#fff; font-size:18px; margin-bottom:10px; }  
+  #fuel-slider { width:100%; margin:12px 0; }  
+  #fuel-cost { color:#00ff66; font-size:28px; font-weight:900; margin-bottom:12px; }  
+  #fuel-confirm { background:linear-gradient(180deg,#ffaa00,#ff6600); border:3px solid #ffcc66; border-radius:14px; padding:14px 36px; font-size:20px; font-weight:900; color:#fff; cursor:pointer; margin-right:10px; }  
+  #fuel-cancel { background:rgba(255,255,255,.15); border:2px solid #aaa; color:#fff; border-radius:14px; padding:14px 26px; font-size:16px; cursor:pointer; }  
+  #fuel-infinite { background:linear-gradient(180deg,#ff44aa,#aa0066); border:2px solid #ff88cc; border-radius:12px; padding:10px 20px; font-size:16px; font-weight:900; color:#fff; cursor:pointer; margin-top:12px; display:block; width:100%; }  
+  
+  #clothes-ui { position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:82; display:none; flex-direction:column; align-items:center; justify-content:center; padding:20px; }  
+  #clothes-ui .cl-box { background:rgba(20,30,45,.95); border:2px solid #ff22aa; border-radius:18px; padding:20px; max-width:600px; width:95%; max-height:70vh; overflow-y:auto; }  
+  #clothes-ui h2 { color:#ff66cc; margin-bottom:16px; font-size:24px; text-align:center; }  
+  #clothes-preview { width:180px; height:200px; margin:0 auto 16px; background:rgba(0,0,0,.5); border-radius:12px; border:2px solid #ff22aa; display:flex; align-items:center; justify-content:center; font-size:80px; }  
+  #clothes-list { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }  
+  #clothes-close { background:#d00; color:#fff; border:2px solid #ff6666; border-radius:12px; padding:10px 22px; font-size:16px; font-weight:900; cursor:pointer; margin-top:16px; display:block; }  
+</style>  
+</head>  
+<body>  
+<div id="loading"><div class="loader"></div><div style="color:#00d8ff;font-size:16px;font-family:Arial">Загрузка 3D-движка...</div></div>  
+<div id="game"></div>  
+  
+<div id="splash-dexi">  
+  <div class="nebula nebula-1"></div><div class="nebula nebula-2"></div><div class="nebula nebula-3"></div>  
+  <canvas id="stars-canvas"></canvas>  
+  <div class="planet planet-1"></div><div class="planet planet-2"></div><div class="planet planet-3"></div><div class="planet planet-4"></div>  
+  <div class="dexi-logo">  
+    <span class="dexi-sym dexi-plus">+</span><span class="dexi-sym dexi-hash">#</span>  
+    <span class="dexi-sym dexi-pct">%</span><span class="dexi-sym dexi-at">@</span>  
+    <span class="dexi-d">D</span>  
+  </div>  
+  <div class="dexi-title">Dexi Games</div><div class="dexi-sub">Загрузка...</div>  
+</div>  
+  
+<div id="start-screen">  
+  <div class="menu-wave menu-wave-1"></div><div class="menu-wave menu-wave-2"></div><div class="menu-wave menu-wave-3"></div>  
+  <div id="logo-block"><div class="row"><span class="icon-wheel">🛞</span><h1>Speed</h1></div><div class="row"><span class="icon-flag">🏁</span><h1>Drive</h1></div></div>  
+  <div class="version">V1.0</div>  
+  <div id="menu-buttons">  
+    <button class="menu-btn" id="start-btn">Начать новую игру</button>  
+    <button class="menu-btn" id="btn-continue">Продолжить</button>  
+    <button class="menu-btn" id="btn-settings">Настройки 📱</button>  
+  </div>  
+  <div id="menu-warning">Игра новая могут не работать некоторые вещи<br>Подождите обновления<br>В них все исправят</div>  
+</div>  
+  
+<div id="error-msg"></div>  
+<div id="pause-overlay">  
+  <div class="pause-title">ПАУЗА</div>  
+  <div class="pause-settings">  
+    <div class="setting-row"><span class="label">🎨 Цвет меню:</span><div class="palette" id="menu-color-palette">  
+      <button data-color="#a8d0ff|#7ab0e8|#4a88d8|#1a5ab8" style="background:linear-gradient(135deg,#a8d0ff,#1a5ab8)"></button>  
+      <button data-color="#ffcccc|#ff7777|#cc2222|#660000" style="background:linear-gradient(135deg,#ffcccc,#660000)"></button>  
+      <button data-color="#ccffcc|#77cc77|#227722|#003300" style="background:linear-gradient(135deg,#ccffcc,#003300)"></button>  
+      <button data-color="#ffddff|#dd77ff|#8822cc|#220044" style="background:linear-gradient(135deg,#ffddff,#220044)"></button>  
+      <button data-color="#ffffcc|#ffcc44|#cc7700|#440000" style="background:linear-gradient(135deg,#ffffcc,#440000)"></button>  
+      <button data-color="#ffffff|#cccccc|#555555|#000000" style="background:linear-gradient(135deg,#fff,#000)"></button>  
+    </div></div>  
+    <div class="setting-row"><span class="label">☀️ Погода:</span>  
+      <button class="weather-btn active" data-weather="sunny">Солнечно</button>  
+      <button class="weather-btn" data-weather="cloudy">Пасмурно</button>  
+      <button class="weather-btn" data-weather="sunset">Закат</button>  
+      <button class="weather-btn" data-weather="night">Ночь</button>  
+    </div>  
+    <div class="setting-row"><span class="label">🎨 Цвет кнопок:</span><div class="palette" id="btn-color-palette">  
+      <button data-ctrl="#00d8ff" style="background:#00d8ff"></button>  
+      <button data-ctrl="#ff6666" style="background:#ff6666"></button>  
+      <button data-ctrl="#00ff66" style="background:#00ff66"></button>  
+      <button data-ctrl="#ffcc00" style="background:#ffcc00"></button>  
+      <button data-ctrl="#ff66cc" style="background:#ff66cc"></button>  
+      <button data-ctrl="#ffffff" style="background:#ffffff"></button>  
+    </div></div>  
+  </div>  
+  <button class="resume-btn" id="btn-resume">ПРОДОЛЖИТЬ ИГРУ</button>  
+</div>  
+  
+<div id="minimap" style="display:none"><canvas id="minimap-canvas" width="170" height="130"></canvas><div id="minimap-label">КАРТА</div></div>  
+<div id="speed-panel" style="display:none"><canvas id="speedometer-canvas" width="180" height="90"></canvas></div>  
+<div id="fuel-label" style="display:none">БЕНЗИН</div>  
+<div id="fuel-bar" style="display:none"><div id="fuel-fill"></div></div>  
+<div id="money-panel" style="display:none">10 000 000 Р</div>  
+<div id="side-buttons" style="display:none">  
+  <button class="side-btn exit-btn" id="btn-exit" title="Выйти / Сесть">🚪</button>  
+  <button class="side-btn cam-btn" id="btn-cam" title="Камера">🎥</button>  
+  <button class="side-btn radio-btn" id="btn-radio" title="Радио">📻</button>  
+  <button class="side-btn reset-btn" id="btn-camreset" title="Сброс камеры">🔄</button>  
+  <button class="side-btn horn-btn" id="btn-horn" title="Гудок">🚨</button>  
+  <button class="side-btn ign-btn" id="btn-ignition" title="Зажигание">🔑</button>  
+  <button class="side-btn pause-btn" id="btn-pause" title="Пауза">⏸</button>  
+</div>  
+<div id="radio-toast"></div>  
+<div id="nav-msg"></div>  
+  
+<div id="controls-left" style="display:none"><div class="ctrl-btn" id="c-left">◀</div><div class="ctrl-btn" id="c-right">▶</div></div>  
+<div id="controls-right" style="display:none"><div class="ctrl-btn ctrl-gas" id="c-gas">▲</div><div class="ctrl-btn ctrl-brake" id="c-brake">■</div></div>  
+<div id="walk-controls-left" style="display:none"><div id="walk-joystick"></div></div>  
+<div id="walk-controls-right" style="display:none"><div id="jump-btn">ПРЫЖОК</div></div>  
+<div id="hint"></div>  
+<div id="fps">60 FPS</div>  
+  
+<div id="action-btn">ДЕЙСТВИЕ</div>  
+<div id="drink-btn">🍾</div>  
+<div id="drink-timer"></div>  
+  
+<div id="bigmap">  
+  <div id="bigmap-title">КАРТА ГОРОДА</div>  
+  <canvas id="bigmap-canvas" width="900" height="600"></canvas>  
+  <div id="bigmap-hint">Нажмите на любую точку — построится маршрут</div>  
+  <button id="bigmap-close">ЗАКРЫТЬ</button>  
+</div>  
+  
+<div id="shop-ui">  
+  <div class="shop-header"><h2 id="shop-title">Магазин</h2><button id="shop-close">✕ Закрыть</button></div>  
+  <div id="shop-tabs" style="display:none">  
+    <button class="shop-tab active" data-tab="catalog">🚗 Все машины</button>  
+    <button class="shop-tab" data-tab="preview">👁 Посмотреть и купить</button>  
+  </div>  
+  <div id="shop-content">  
+    <div id="car-catalog" style="display:flex; flex-wrap:wrap; gap:14px; justify-content:center;"></div>  
+    <div id="car-preview-area">  
+      <canvas id="car-preview-canvas" width="400" height="240"></canvas>  
+      <div id="car-preview-name"></div>  
+      <div id="car-preview-price"></div>  
+      <div id="car-preview-stats"></div>  
+      <div id="car-preview-colors"></div>  
+      <button id="car-preview-buy">КУПИТЬ</button>  
+      <button id="car-preview-back">← Назад к списку</button>  
+    </div>  
+    <div id="clothes-content" style="display:none; flex-wrap:wrap; gap:14px; justify-content:center;"></div>  
+  </div>  
+</div>  
+  
+<div id="fuel-ui">  
+  <div class="fuel-box">  
+    <h2>⛽ Заправка</h2>  
+    <div class="fuel-label">Сколько литров заправить?</div>  
+    <input id="fuel-slider" type="range" min="1" max="100" value="50">  
+    <div id="fuel-cost">50 литров = 50 ₽</div>  
+    <button id="fuel-confirm">Заправить</button>  
+    <button id="fuel-cancel">Отмена</button>  
+    <button id="fuel-infinite">♾ Бесконечный бензин — 1 000 000 ₽</button>  
+  </div>  
+</div>  
+  
+<div id="clothes-ui">  
+  <div class="cl-box">  
+    <h2>👕 Спросить у продавца</h2>  
+    <div id="clothes-preview">🧍</div>  
+    <div id="clothes-list"></div>  
+    <button id="clothes-close">Закрыть</button>  
+  </div>  
+</div>  
+  
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>  
+<script>  
+if (typeof THREE === 'undefined') {  
+  var s = document.createElement('script');  
+  s.src = 'https://unpkg.com/three@0.152.2/build/three.min.js';  
+  document.head.appendChild(s);  
+}  
+</script>  
+<script>  
+// ===== ЗАСТАВКА =====  
+(function initStars() {  
+  var canvas = document.getElementById('stars-canvas'); var ctx = canvas.getContext('2d'); var w, h;  
+  function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }  
+  resize(); window.addEventListener('resize', resize);  
+  var stars = [], sparkles = [];  
+  for (var i=0;i<200;i++) stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.3,phase:Math.random()*Math.PI*2,speed:.5+Math.random()*2});  
+  for (var j=0;j<40;j++) sparkles.push({x:Math.random()*w,y:Math.random()*h,size:2+Math.random()*4,phase:Math.random()*Math.PI*2,speed:.8+Math.random()*1.5,dx:(Math.random()-.5)*.3,dy:(Math.random()-.5)*.3});  
+  var t=0;  
+  function draw() {  
+    if (!document.getElementById('splash-dexi') || document.getElementById('splash-dexi').style.display==='none') return;  
+    ctx.clearRect(0,0,w,h); t+=.016;  
+    stars.forEach(function(s){var a=.3+Math.abs(Math.sin(s.phase+t*s.speed))*.7;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,'+a+')';ctx.fill();});  
+    sparkles.forEach(function(sp){sp.x+=sp.dx;sp.y+=sp.dy;if(sp.x<0)sp.x=w;if(sp.x>w)sp.x=0;if(sp.y<0)sp.y=h;if(sp.y>h)sp.y=0;var a=.3+Math.abs(Math.sin(sp.phase+t*sp.speed))*.7;var size=sp.size*(.7+Math.abs(Math.sin(sp.phase+t*sp.speed))*.5);var g=ctx.createRadialGradient(sp.x,sp.y,0,sp.x,sp.y,size*3);g.addColorStop(0,'rgba(255,255,255,'+a+')');g.addColorStop(.5,'rgba(180,220,255,'+(a*.4)+')');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(sp.x,sp.y,size*3,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(sp.x,sp.y,size*.5,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,'+a+')';ctx.fill();});  
+    requestAnimationFrame(draw);  
+  }  
+  requestAnimationFrame(draw);  
+})();  
+  
+window.addEventListener('load', function() {  
+  setTimeout(function() {  
+    document.getElementById('splash-dexi').style.display='none';  
+    document.getElementById('start-screen').style.display='block';  
+    document.getElementById('loading').style.display='none';  
+    setTimeout(function(){ playMenuSound(); }, 300);  
+  }, 3000);  
+});  
+  
+// ===== ЗВУК =====  
+var audioCtx=null, masterGain=null, reverbDelay=null, reverbFeedback=null;  
+var radioOn=false, radioStation=-1, radioTimer=null;  
+var engineOsc=null, engineGain=null, engineFilter=null, engineStarted=false;  
+var engineRunning=false;  
+var brakeOsc=null, brakeGain=null;  
+var menuMusicTimer=null;  
+var NOTE={C2:65.41,D2:73.42,E2:82.41,F2:87.31,G2:98,A2:110,B2:123.47,C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,B3:246.94,C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880,B5:987.77};  
+function initAudio(){ if(!audioCtx){ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); masterGain=audioCtx.createGain(); masterGain.gain.value=.6; masterGain.connect(audioCtx.destination); reverbDelay=audioCtx.createDelay(); reverbDelay.delayTime.value=.28; reverbFeedback=audioCtx.createGain(); reverbFeedback.gain.value=.35; reverbDelay.connect(reverbFeedback); reverbFeedback.connect(reverbDelay); reverbDelay.connect(masterGain); } }  
+function playMenuSound(){ initAudio(); playNote(NOTE.E5,.2,'sine',.08,0); playNote(NOTE.A5,.3,'sine',.06,.15); if(menuMusicTimer)clearInterval(menuMusicTimer); var notes=[NOTE.C4,NOTE.E4,NOTE.G4,NOTE.E4,NOTE.C4,NOTE.G4]; var idx=0; menuMusicTimer=setInterval(function(){ if(document.getElementById('start-screen').style.display==='none'){clearInterval(menuMusicTimer);menuMusicTimer=null;return;} playNote(notes[idx%notes.length],.5,'triangle',.04,0); idx++; },600); }  
+function playMenuClick(){ initAudio(); playNote(NOTE.A5,.1,'square',.1,0); playNote(NOTE.E5,.15,'sine',.08,.05); }  
+function startEngine(){ if(engineStarted||!audioCtx)return; engineStarted=true; engineOsc=audioCtx.createOscillator(); engineGain=audioCtx.createGain(); engineFilter=audioCtx.createBiquadFilter(); engineOsc.type='sawtooth'; engineOsc.frequency.value=60; engineFilter.type='lowpass'; engineFilter.frequency.value=400; engineGain.gain.value=0; engineOsc.connect(engineFilter); engineFilter.connect(engineGain); engineGain.connect(masterGain); engineOsc.start(); }  
+function updateEngineSound(speed,maxSpeed){ if(!engineStarted||!engineOsc)return; if(!engineRunning){ engineGain.gain.setTargetAtTime(0,audioCtx.currentTime,.1); return; } var ratio=Math.abs(speed)/maxSpeed; engineOsc.frequency.setTargetAtTime(55+ratio*120,audioCtx.currentTime,.08); engineFilter.frequency.setTargetAtTime(400+ratio*800,audioCtx.currentTime,.08); engineGain.gain.setTargetAtTime(Math.abs(speed)>0.5?(.02+ratio*.15):.02,audioCtx.currentTime,.1); }  
+function stopEngine(){ if(engineOsc){ try{engineOsc.stop();}catch(e){} engineOsc=null; } engineGain=null; engineStarted=false; }  
+function playBrakeSound(){ initAudio(); if(brakeOsc)return; brakeOsc=audioCtx.createOscillator(); brakeGain=audioCtx.createGain(); brakeOsc.type='sawtooth'; brakeOsc.frequency.value=1400; brakeGain.gain.value=.06; brakeOsc.connect(brakeGain); brakeGain.connect(masterGain); brakeOsc.start(); setTimeout(function(){ if(brakeOsc){try{brakeOsc.stop();}catch(e){} brakeOsc=null;} },250); }  
+function playHorn(){ initAudio(); playNote(440,.4,'square',.15,0); playNote(554,.4,'square',.12,0); }  
+function playNote(freq,dur,type,vol,delay,attack,release){ if(!audioCtx)return; type=type||'sine'; vol=vol||.1; delay=delay||0; attack=attack||.01; release=release||dur; var t=audioCtx.currentTime+delay; var osc=audioCtx.createOscillator(), gain=audioCtx.createGain(); osc.type=type; osc.frequency.setValueAtTime(freq,t); gain.gain.setValueAtTime(0,t); gain.gain.linearRampToValueAtTime(vol,t+attack); gain.gain.setValueAtTime(vol,t+dur); gain.gain.exponentialRampToValueAtTime(.0001,t+dur+release); osc.connect(gain); gain.connect(masterGain); if(reverbDelay)gain.connect(reverbDelay); osc.start(t); osc.stop(t+dur+release+.05); }  
+function playBass(freq,dur,vol,delay){ if(!audioCtx)return; var t=audioCtx.currentTime+(delay||0); var osc=audioCtx.createOscillator(), gain=audioCtx.createGain(), filter=audioCtx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=400; osc.type='sawtooth'; osc.frequency.setValueAtTime(freq,t); gain.gain.setValueAtTime(0,t); gain.gain.linearRampToValueAtTime(vol||.15,t+.02); gain.gain.exponentialRampToValueAtTime(.001,t+dur); osc.connect(filter); filter.connect(gain); gain.connect(masterGain); osc.start(t); osc.stop(t+dur+.05); }  
+function playKick(delay){ if(!audioCtx)return; var t=audioCtx.currentTime+(delay||0); var osc=audioCtx.createOscillator(), gain=audioCtx.createGain(); osc.frequency.setValueAtTime(150,t); osc.frequency.exponentialRampToValueAtTime(40,t+.12); gain.gain.setValueAtTime(.35,t); gain.gain.exponentialRampToValueAtTime(.001,t+.15); osc.connect(gain); gain.connect(masterGain); osc.start(t); osc.stop(t+.2); }  
+function playSnare(delay){ if(!audioCtx)return; var t=audioCtx.currentTime+(delay||0); var bs=audioCtx.sampleRate*.15; var buf=audioCtx.createBuffer(1,bs,audioCtx.sampleRate); var data=buf.getChannelData(0); for(var i=0;i<bs;i++)data[i]=Math.random()*2-1; var noise=audioCtx.createBufferSource(); noise.buffer=buf; var filter=audioCtx.createBiquadFilter(); filter.type='highpass'; filter.frequency.value=1000; var gain=audioCtx.createGain(); gain.gain.setValueAtTime(.18,t); gain.gain.exponentialRampToValueAtTime(.001,t+.14); noise.connect(filter); filter.connect(gain); gain.connect(masterGain); noise.start(t); }  
+function playHat(delay,vol){ if(!audioCtx)return; var t=audioCtx.currentTime+(delay||0); var bs=audioCtx.sampleRate*.05; var buf=audioCtx.createBuffer(1,bs,audioCtx.sampleRate); var data=buf.getChannelData(0); for(var i=0;i<bs;i++)data[i]=Math.random()*2-1; var noise=audioCtx.createBufferSource(); noise.buffer=buf; var filter=audioCtx.createBiquadFilter(); filter.type='highpass'; filter.frequency.value=6000; var gain=audioCtx.createGain(); gain.gain.setValueAtTime(vol||.08,t); gain.gain.exponentialRampToValueAtTime(.001,t+.04); noise.connect(filter); filter.connect(gain); gain.connect(masterGain); noise.start(t); }  
+  
+var SONGS=[  
+  { name:'Love Is a Long Road', bpm:80, chords:[[NOTE.A2,NOTE.C3,NOTE.E3],[NOTE.F2,NOTE.A2,NOTE.C3],[NOTE.C3,NOTE.E3,NOTE.G3],[NOTE.G2,NOTE.B2,NOTE.D3]], melody:[NOTE.E4,NOTE.G4,NOTE.A4,NOTE.G4,NOTE.E4,NOTE.D4,NOTE.C4,NOTE.D4,NOTE.E4,NOTE.G4,NOTE.A4,NOTE.C5,NOTE.B4,NOTE.A4,NOTE.G4,NOTE.E4], drumType:'soft' },  
+  { name:'Blood in Your Eyes', bpm:120, chords:[[NOTE.E3,NOTE.G3,NOTE.B3],[NOTE.C3,NOTE.E3,NOTE.G3],[NOTE.D3,NOTE.F3,NOTE.A3],[NOTE.B2,NOTE.D3,NOTE.F3]], melody:[NOTE.B4,NOTE.A4,NOTE.G4,NOTE.E4,NOTE.G4,NOTE.A4,NOTE.B4,NOTE.D5,NOTE.E5,NOTE.D5,NOTE.B4,NOTE.A4,NOTE.G4,NOTE.E4,NOTE.D4,NOTE.E4], drumType:'hard' },  
+  { name:'TE MOLLA', bpm:100, chords:[[NOTE.D3,NOTE.F3,NOTE.A3],[NOTE.G3,NOTE.B3,NOTE.D4],[NOTE.A3,NOTE.C4,NOTE.E4],[NOTE.D3,NOTE.F3,NOTE.A3]], melody:[NOTE.A4,NOTE.C5,NOTE.D5,NOTE.C5,NOTE.A4,NOTE.G4,NOTE.F4,NOTE.G4,NOTE.A4,NOTE.C5,NOTE.D5,NOTE.E5,NOTE.D5,NOTE.C5,NOTE.A4,NOTE.G4], drumType:'latin' }  
+];  
+var currentStep=0;  
+function startRadio(){ initAudio(); if(radioTimer)clearInterval(radioTimer); radioOn=true; var song=SONGS[radioStation]; var stepDur=60/song.bpm; currentStep=0; function scheduleStep(){ if(!radioOn)return; var step=currentStep; var chordIdx=Math.floor(step/4)%song.chords.length; var chord=song.chords[chordIdx]; var beat=step%4; if(beat===0||beat===2)playBass(chord[0]/2,stepDur*1.8,.22,0); if(beat===1||beat===3)chord.forEach(function(n,i){playNote(n,stepDur*.8,'triangle',.06,i*.02,.02,stepDur*.5);}); if(step%2===0){var m=Math.floor(step/2)%song.melody.length;playNote(song.melody[m],stepDur*1.4,'sine',.09,0,.02,stepDur*.6);} if(song.drumType==='soft'){if(beat===0)playKick(0);if(beat===2)playSnare(0);if(step%2===1)playHat(0,.05);}else if(song.drumType==='hard'){if(beat===0||beat===2)playKick(0);if(beat===1||beat===3)playSnare(0);playHat(0,.08);if(beat===3)playHat(stepDur/2,.06);}else if(song.drumType==='latin'){if(beat===0)playKick(0);if(beat===2)playSnare(0);playHat(0,.07);playHat(stepDur/2,.05);} currentStep++; } radioTimer=setInterval(scheduleStep,stepDur*1000); scheduleStep(); document.getElementById('btn-radio').classList.add('radio-active'); showRadioToast('📻 '+song.name); }  
+function stopRadio(){ radioOn=false; if(radioTimer){clearInterval(radioTimer);radioTimer=null;} document.getElementById('btn-radio').classList.remove('radio-active'); showRadioToast('📻 Радио выкл'); }  
+function showRadioToast(text){ var el=document.getElementById('radio-toast'); el.textContent=text; el.style.display='block'; clearTimeout(el._t); el._t=setTimeout(function(){el.style.display='none';},2500); }  
+document.getElementById('btn-radio').addEventListener('click',function(){ if(!radioOn){radioStation=0;startRadio();}else{radioStation++;if(radioStation>=SONGS.length){radioStation=-1;stopRadio();}else startRadio();} });  
+  
+// Навигатор  
+var navVoiceEnabled=true;  
+function speakNav(text){ if(!navVoiceEnabled||typeof speechSynthesis==='undefined')return; try{ window.speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text); u.lang='ru-RU'; u.rate=1.1; u.pitch=1.0; u.volume=.9; var voices=window.speechSynthesis.getVoices(); var ru=voices.find(function(v){return v.lang&&v.lang.indexOf('ru')===0;}); if(ru)u.voice=ru; window.speechSynthesis.speak(u); }catch(e){} }  
+if(typeof speechSynthesis!=='undefined')speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices();};  
+  
+// ===== ДАННЫЕ =====  
+var CAR_CATALOG=[  
+  {id:'lada',name:'Lada',price:1500,color:0xffffff,icon:'🚗',speed:120,accel:'8.5 с',power:'75 л.с.',type:'sedan'},  
+  {id:'lambo',name:'Lamborghini',price:4000,color:0xffaa00,icon:'🏎',speed:325,accel:'2.9 с',power:'640 л.с.',type:'sport'},  
+  {id:'bugatti',name:'Bugatti',price:4000,color:0x0000ff,icon:'🏎',speed:420,accel:'2.4 с',power:'1500 л.с.',type:'sport'},  
+  {id:'ferrari',name:'Ferrari',price:5500,color:0xff0000,icon:'🏎',speed:340,accel:'2.9 с',power:'710 л.с.',type:'sport'},  
+  {id:'bmw',name:'BMW',price:3000,color:0x333333,icon:'🚙',speed:250,accel:'5.1 с',power:'340 л.с.',type:'sedan'},  
+  {id:'tesla',name:'Tesla',price:4500,color:0x00ffcc,icon:'🚗',speed:260,accel:'3.1 с',power:'450 л.с.',type:'sedan'},  
+  {id:'mustang',name:'Mustang',price:3500,color:0xff6600,icon:'🏎',speed:280,accel:'4.3 с',power:'480 л.с.',type:'sport'},  
+  {id:'porsche',name:'Porsche',price:5000,color:0xffffff,icon:'🏎',speed:300,accel:'3.2 с',power:'570 л.с.',type:'sport'},  
+  {id:'truck',name:'Грузовик',price:6000,color:0xcc3333,icon:'🚚',speed:140,accel:'14.0 с',power:'400 л.с.',type:'truck'},  
+  {id:'limo',name:'Лимузин',price:7000,color:0x000000,icon:'🚙',speed:180,accel:'10.5 с',power:'320 л.с.',type:'limo'},  
+  {id:'van',name:'Фургон',price:2500,color:0x66aa66,icon:'🚐',speed:150,accel:'11.0 с',power:'180 л.с.',type:'van'},  
+  {id:'pickup',name:'Пикап',price:3200,color:0xaa6633,icon:'🛻',speed:190,accel:'9.0 с',power:'280 л.с.',type:'pickup'},  
+  {id:'mercedes',name:'Mercedes-Benz',price:6500,color:0x222222,icon:'🚙',speed:260,accel:'4.0 с',power:'450 л.с.',type:'sedan'},  
+  {id:'suv',name:'Внедорожник',price:4800,color:0x556655,icon:'🚙',speed:210,accel:'7.5 с',power:'350 л.с.',type:'suv'},  
+  {id:'audi',name:'Audi',price:5200,color:0x444444,icon:'🚗',speed:280,accel:'3.6 с',power:'450 л.с.',type:'sedan'},  
+  {id:'mclaren',name:'McLaren',price:8000,color:0xff5500,icon:'🏎',speed:340,accel:'2.8 с',power:'620 л.с.',type:'sport'},  
+  {id:'aston',name:'Aston Martin',price:7500,color:0x006633,icon:'🏎',speed:320,accel:'3.5 с',power:'550 л.с.',type:'sport'},  
+  {id:'rolls',name:'Rolls-Royce',price:9500,color:0xeeeeee,icon:'🚙',speed:250,accel:'4.8 с',power:'570 л.с.',type:'limo'},  
+  {id:'camaro',name:'Camaro',price:4200,color:0xffff00,icon:'🏎',speed:290,accel:'4.0 с',power:'455 л.с.',type:'sport'},  
+  {id:'supra',name:'Supra',price:4700,color:0xff0088,icon:'🏎',speed:285,accel:'4.1 с',power:'400 л.с.',type:'sport'}  
+];  
+var CLOTHES=[  
+  {id:'shorts',name:'Шорты',price:50,icon:'🩳'},{id:'tshirt',name:'Футболка',price:50,icon:'👕'},  
+  {id:'pants',name:'Штаны',price:100,icon:'👖'},{id:'jacket',name:'Куртка',price:100,icon:'🧥'},  
+  {id:'cap',name:'Кепка',price:70,icon:'🧢'},{id:'shoes',name:'Кроссовки',price:120,icon:'👟'}  
+];  
+  
+// ===== THREE.JS =====  
+var scene, camera, renderer, sun, hemiLight, pointLight;  
+var G={  
+  money:10000000, fuel:100, infiniteFuel:false,  
