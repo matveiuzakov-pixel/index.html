@@ -1299,7 +1299,7 @@ function updateCar(dt){
   else if(brake>0){ G.carSpeed-=brake*dt; if(prevSpeed>5 && G.carSpeed<prevSpeed-5){ playBrakeSound(); } }  
   else { G.carSpeed*=.985; }  
   G.carSpeed=Math.max(-25,Math.min(maxSpeed,G.carSpeed));  
-  var steerTarget=(G.keys['d']?1:0)-(G.keys['a']?1:0);  
+  var steerTarget=(G.keys['a']?1:0)-(G.keys['d']?1:0);  
   G.carSteer+=(steerTarget-G.carSteer)*Math.min(1,dt*8);  
   if(Math.abs(G.carSpeed)>.3){ var speedFactor=Math.min(1,Math.abs(G.carSpeed)/20); var turnRate=2.8*speedFactor; G.carAngle+=G.carSteer*turnRate*dt*(G.carSpeed>=0?1:-1); }  
   var newX=G.carPos.x+Math.sin(G.carAngle)*G.carSpeed*dt; var newZ=G.carPos.z+Math.cos(G.carAngle)*G.carSpeed*dt;  
@@ -1322,7 +1322,7 @@ function updateOnFoot(dt){
   if(len>.01){  
     jx/=len; jy/=len;  
     var forwardX=Math.sin(G.camRotY), forwardZ=Math.cos(G.camRotY);  
-    var rightX=Math.cos(G.camRotY), rightZ=-Math.sin(G.camRotY);  
+    var rightX=-Math.cos(G.camRotY), rightZ=Math.sin(G.camRotY);  
     var worldMoveX=forwardX*jy+rightX*jx; var worldMoveZ=forwardZ*jy+rightZ*jx;  
     G.playerPos.x+=worldMoveX*speed*dt; G.playerPos.z+=worldMoveZ*speed*dt;  
     G.playerDir=Math.atan2(worldMoveX,worldMoveZ);  
