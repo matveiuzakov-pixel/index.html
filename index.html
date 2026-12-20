@@ -1,0 +1,85 @@
+#   
+<!DOCTYPE html>  
+<html lang="ru">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">  
+<meta name="apple-mobile-web-app-capable" content="yes">  
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">  
+<link rel="apple-touch-icon" href="icon.png">  
+<title>Speed Drive — City v11</title>  
+<style>  
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-user-select:none; font-family:'Arial Black', Arial, sans-serif; }  
+  html, body { width:100%; height:100%; overflow:hidden; background:#000; color:#fff; touch-action:none; }  
+  #game { position:fixed; inset:0; }  
+  
+  #splash-dexi { position:fixed; inset:0; z-index:300; overflow:hidden; background:linear-gradient(135deg,#0a0000 0%,#1a0020 25%,#000a1a 50%,#0a0020 75%,#000 100%); background-size:400% 400%; animation:bgShift 12s ease infinite; display:flex; flex-direction:column; align-items:center; justify-content:center; }  
+  @keyframes bgShift { 0%{background-position:0% 50%;} 50%{background-position:100% 50%;} 100%{background-position:0% 50%;} }  
+  .nebula { position:absolute; border-radius:50%; pointer-events:none; filter:blur(50px); opacity:.55; }  
+  .nebula-1 { width:300px; height:300px; top:-50px; left:-80px; background:radial-gradient(circle,#ff2266 0%,transparent 70%); animation:nebulaFloat1 18s infinite ease-in-out; }  
+  .nebula-2 { width:280px; height:280px; bottom:-60px; right:-70px; background:radial-gradient(circle,#2266ff 0%,transparent 70%); animation:nebulaFloat2 20s infinite ease-in-out; }  
+  .nebula-3 { width:260px; height:260px; bottom:30%; left:50%; background:radial-gradient(circle,#aa22ff 0%,transparent 70%); animation:nebulaFloat3 22s infinite ease-in-out; }  
+  @keyframes nebulaFloat1{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(40px,30px) scale(1.15);}}  
+  @keyframes nebulaFloat2{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-30px,-40px) scale(1.1);}}  
+  @keyframes nebulaFloat3{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.2) rotate(20deg);}}  
+  #stars-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }  
+  .planet { position:absolute; border-radius:50%; pointer-events:none; }  
+  .planet-1 { width:80px; height:80px; top:15%; left:12%; background:radial-gradient(circle at 30% 30%,#ff8866,#cc2244 50%,#440011 100%); box-shadow:0 0 40px rgba(255,100,80,.7); animation:planetRotate1 20s infinite linear; }  
+  .planet-2 { width:60px; height:60px; top:22%; right:14%; background:radial-gradient(circle at 30% 30%,#88ccff,#2266cc 50%,#001144 100%); box-shadow:0 0 35px rgba(100,180,255,.7); animation:planetRotate2 18s infinite linear; }  
+  .planet-3 { width:40px; height:40px; bottom:18%; left:20%; background:radial-gradient(circle at 30% 30%,#ffeeaa,#ccaa44 50%,#332200 100%); box-shadow:0 0 25px rgba(255,220,100,.6); animation:planetRotate3 15s infinite linear; }  
+  .planet-4 { width:55px; height:55px; bottom:22%; right:18%; background:radial-gradient(circle at 30% 30%,#cc88ff,#6622cc 50%,#110044 100%); box-shadow:0 0 30px rgba(180,100,255,.7); animation:planetRotate4 16s infinite linear; }  
+  @keyframes planetRotate1{0%,100%{transform:translate(0,0);}50%{transform:translate(20px,15px);}}  
+  @keyframes planetRotate2{0%,100%{transform:translate(0,0);}50%{transform:translate(-15px,20px);}}  
+  @keyframes planetRotate3{0%,100%{transform:translate(0,0);}50%{transform:translate(15px,-10px);}}  
+  @keyframes planetRotate4{0%,100%{transform:translate(0,0);}50%{transform:translate(-20px,-15px);}}  
+  .dexi-logo { width:140px; height:140px; background:#b80000; border-radius:30px; display:flex; align-items:center; justify-content:center; position:relative; margin-bottom:18px; animation:dexiSpin .9s ease-out,dexiPulse 1.4s .9s infinite ease-in-out; box-shadow:0 0 45px rgba(184,0,0,.9),0 0 90px rgba(255,0,0,.4); z-index:2; }  
+  @keyframes dexiSpin{0%{transform:rotate(-180deg) scale(.1);opacity:0;}100%{transform:rotate(0) scale(1);opacity:1;}}  
+  @keyframes dexiPulse{0%,100%{transform:scale(1);box-shadow:0 0 30px rgba(184,0,0,.6);}50%{transform:scale(1.06);box-shadow:0 0 60px rgba(255,0,0,1);}}  
+  .dexi-d { font-size:70px; color:#000; font-weight:900; line-height:1; }  
+  .dexi-sym { position:absolute; color:#000; font-size:20px; font-weight:900; line-height:1; opacity:0; transform:translate(-50%,-50%); }  
+  .dexi-plus{top:12%;left:50%;animation:symIn .5s .4s forwards;}  
+  .dexi-hash{top:50%;left:12%;animation:symIn .5s .6s forwards;}  
+  .dexi-pct{top:50%;left:88%;animation:symIn .5s .8s forwards;}  
+  .dexi-at{top:88%;left:50%;animation:symIn .5s 1s forwards;}  
+  @keyframes symIn{0%{opacity:0;transform:translate(-50%,-50%) scale(0);}100%{opacity:1;transform:translate(-50%,-50%) scale(1);}}  
+  .dexi-title { font-size:22px; color:#fff; letter-spacing:3px; opacity:0; animation:fadeUp .8s 1.2s forwards; z-index:2; text-shadow:0 0 15px rgba(255,255,255,.8); }  
+  @keyframes fadeUp{0%{opacity:0;transform:translateY(20px);}100%{opacity:1;transform:translateY(0);}}  
+  .dexi-sub { color:#bbb; font-size:12px; margin-top:12px; animation:blink 1.2s infinite; font-family:Arial; z-index:2; }  
+  @keyframes blink{0%,100%{opacity:.4;}50%{opacity:1;}}  
+  
+  #start-screen { position:fixed; inset:0; z-index:200; display:none; overflow:hidden; background:linear-gradient(160deg,var(--menu-c1,#a8d0ff) 0%,var(--menu-c2,#7ab0e8) 30%,var(--menu-c3,#4a88d8) 60%,var(--menu-c4,#1a5ab8) 100%); }  
+  .menu-wave { position:absolute; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent); border-radius:50%; filter:blur(30px); }  
+  .menu-wave-1 { width:120%; height:300px; top:5%; left:-10%; transform:rotate(-15deg); animation:waveMove1 8s infinite ease-in-out; }  
+  .menu-wave-2 { width:120%; height:250px; top:35%; left:-10%; transform:rotate(-15deg); background:linear-gradient(90deg,transparent,rgba(0,40,120,.25),transparent); animation:waveMove2 10s infinite ease-in-out; }  
+  .menu-wave-3 { width:120%; height:280px; bottom:5%; left:-10%; transform:rotate(-15deg); animation:waveMove1 12s infinite ease-in-out reverse; }  
+  @keyframes waveMove1{0%,100%{transform:rotate(-15deg) translateX(0);}50%{transform:rotate(-15deg) translateX(40px);}}  
+  @keyframes waveMove2{0%,100%{transform:rotate(-15deg) translateX(0);}50%{transform:rotate(-15deg) translateX(-40px);}}  
+  #logo-block { position:absolute; top:20px; left:20px; background:var(--logo-bg,#00d8ff); padding:18px 28px; width:340px; box-shadow:0 4px 20px rgba(0,0,0,.3); }  
+  #logo-block .row { display:flex; align-items:center; gap:14px; }  
+  #logo-block h1 { font-size:44px; color:#000; letter-spacing:1px; line-height:1; text-shadow:2px 2px 0 rgba(0,0,0,.15); }  
+  .icon-wheel { font-size:46px; display:inline-block; animation:wheelSpin 2s linear infinite; }  
+  .icon-flag { font-size:46px; display:inline-block; animation:flagWave .8s infinite alternate; }  
+  @keyframes wheelSpin{0%{transform:rotate(0);}100%{transform:rotate(360deg);}}  
+  @keyframes flagWave{0%{transform:rotate(-8deg);}100%{transform:rotate(8deg);}}  
+  .version { position:absolute; top:25px; right:45px; font-size:36px; color:#0a1a3a; font-weight:900; letter-spacing:2px; }  
+  #menu-buttons { position:absolute; top:48%; left:50%; transform:translate(-50%,-50%); display:flex; gap:20px; flex-wrap:wrap; justify-content:center; padding:0 20px; width:90%; max-width:950px; }  
+  .menu-btn { background:var(--btn-bg,#00d0ff); border:none; padding:20px 36px; font-size:22px; font-weight:900; color:#000; cursor:pointer; transition:all .15s; min-width:260px; box-shadow:0 4px 15px rgba(0,0,0,.25); border-radius:12px; }  
+  .menu-btn:hover { transform:translateY(-4px) scale(1.03); filter:brightness(1.15); }  
+  #btn-continue { background:var(--btn-cont-bg,#7ab8d8); color:#0a2a4a; }  
+  #btn-continue:disabled { opacity:0.45; cursor:not-allowed; transform:none; }  
+  #menu-warning { position:absolute; bottom:30px; left:50%; transform:translateX(-50%); text-align:center; color:#0a1a3a; font-size:16px; line-height:1.4; font-family:Arial; font-weight:bold; width:90%; }  
+  
+  #speed-panel { position:fixed; top:150px; left:12px; width:170px; height:85px; z-index:60; display:none; background:rgba(0,0,0,.65); border:2px solid rgba(0,216,255,.6); border-radius:14px; box-shadow:0 0 15px rgba(0,0,0,.5); padding:5px; }  
+  #speed-panel canvas { width:100%; height:100%; display:block; }  
+  #money-panel { position:fixed; top:12px; right:16px; z-index:60; background:linear-gradient(180deg,rgba(0,30,15,.85),rgba(0,15,8,.85)); border-radius:16px; padding:10px 20px; font-size:20px; color:#00ff66; border:2px solid rgba(0,255,102,.5); box-shadow:0 0 15px rgba(0,255,102,.3); text-shadow:0 0 8px rgba(0,255,102,.8); }  
+  #side-buttons { position:fixed; top:62px; right:16px; z-index:61; display:flex; flex-direction:row; gap:8px; flex-wrap:wrap; justify-content:flex-end; max-width:340px; }  
+  .side-btn { width:42px; height:42px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#2a3a4a,#0a1520 75%); border:2px solid #00d8ff; color:#00d8ff; font-size:18px; padding:0; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 3px 0 #0a3a4a,0 0 12px rgba(0,216,255,.4); }  
+  .side-btn:active { transform:translateY(2px); }  
+  .side-btn.exit-btn { border-color:#ff6666; color:#ff6666; }  
+  .side-btn.cam-btn { border-color:#ffcc00; color:#ffcc00; }  
+  .side-btn.radio-btn { border-color:#ff66cc; color:#ff66cc; }  
+  .side-btn.reset-btn { border-color:#00ff66; color:#00ff66; }  
+  .side-btn.pause-btn { border-color:#fff; color:#fff; }  
+  .side-btn.horn-btn { border-color:#ffaa00; color:#ffaa00; }  
+  .side-btn.ign-btn { border-color:#ff4444; color:#ff4444; }  
+  .side-btn.radio-active { background:radial-gradient(circle at 35% 30%,#ff88dd,#aa2288 75%); color:#fff; }  
