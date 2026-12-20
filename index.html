@@ -1,0 +1,593 @@
+#   
+<!DOCTYPE html>  
+<html lang="ru">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">  
+<meta name="apple-mobile-web-app-capable" content="yes">  
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">  
+<link rel="apple-touch-icon" href="icon.png">  
+<title>Speed Drive — City v11</title>  
+<style>  
+  * { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-user-select:none; font-family:'Arial Black', Arial, sans-serif; }  
+  html, body { width:100%; height:100%; overflow:hidden; background:#000; color:#fff; touch-action:none; }  
+  #game { position:fixed; inset:0; }  
+  
+  #splash-dexi { position:fixed; inset:0; z-index:300; overflow:hidden; background:linear-gradient(135deg,#0a0000 0%,#1a0020 25%,#000a1a 50%,#0a0020 75%,#000 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; }  
+  #stars-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }  
+  .dexi-logo { width:130px; height:130px; background:#b80000; border-radius:28px; display:flex; align-items:center; justify-content:center; position:relative; margin-bottom:16px; box-shadow:0 0 45px rgba(184,0,0,.9); z-index:2; }  
+  .dexi-d { font-size:66px; color:#000; font-weight:900; line-height:1; }  
+  .dexi-sym { position:absolute; color:#000; font-size:18px; font-weight:900; transform:translate(-50%,-50%); }  
+  .dexi-plus{top:12%;left:50%;} .dexi-hash{top:50%;left:12%;} .dexi-pct{top:50%;left:88%;} .dexi-at{top:88%;left:50%;}  
+  .dexi-title { font-size:22px; color:#fff; letter-spacing:3px; z-index:2; }  
+  .dexi-sub { color:#bbb; font-size:12px; margin-top:10px; font-family:Arial; z-index:2; }  
+  
+  #start-screen { position:fixed; inset:0; z-index:200; display:none; overflow:hidden; background:linear-gradient(160deg,#a8d0ff 0%,#7ab0e8 30%,#4a88d8 60%,#1a5ab8 100%); }  
+  #logo-block { position:absolute; top:20px; left:20px; background:#00d8ff; padding:16px 24px; width:310px; box-shadow:0 4px 20px rgba(0,0,0,.3); border-radius:14px; }  
+  #logo-block .row { display:flex; align-items:center; gap:12px; }  
+  #logo-block h1 { font-size:38px; color:#000; line-height:1; }  
+  .icon-wheel { font-size:40px; display:inline-block; animation:wheelSpin 2s linear infinite; }  
+  .icon-flag { font-size:40px; display:inline-block; }  
+  @keyframes wheelSpin{0%{transform:rotate(0);}100%{transform:rotate(360deg);}}  
+  .version { position:absolute; top:24px; right:26px; font-size:30px; color:#0a1a3a; font-weight:900; }  
+  #menu-buttons { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); display:flex; gap:18px; flex-wrap:wrap; justify-content:center; width:90%; }  
+  .menu-btn { background:#00d0ff; border:none; border-radius:14px; padding:18px 32px; font-size:20px; font-weight:900; color:#000; cursor:pointer; min-width:250px; box-shadow:0 5px 15px rgba(0,0,0,.3); }  
+  .menu-btn:active { transform:scale(0.96); }  
+  #btn-continue { background:#7ab8d8; color:#0a2a4a; }  
+  #menu-warning { position:absolute; bottom:24px; left:50%; transform:translateX(-50%); text-align:center; color:#0a1a3a; font-size:14px; font-family:Arial; font-weight:bold; width:90%; }  
+  
+  #minimap { position:fixed; top:12px; left:12px; z-index:60; width:160px; height:124px; background:rgba(0,0,0,.75); border:2px solid rgba(0,216,255,.6); border-radius:14px; overflow:hidden; cursor:pointer; display:none; }  
+  #minimap canvas { width:100%; height:100%; display:block; }  
+  #minimap-label { position:absolute; bottom:4px; right:6px; font-size:10px; color:#8fd8ff; background:rgba(0,0,0,.75); padding:2px 6px; border-radius:6px; }  
+  #speed-panel { position:fixed; top:144px; left:12px; width:160px; height:76px; z-index:60; display:none; background:rgba(0,0,0,.65); border:2px solid rgba(0,216,255,.6); border-radius:14px; padding:4px; }  
+  #speed-panel canvas { width:100%; height:100%; display:block; }  
+  
+  #money-panel { position:fixed; top:12px; right:14px; z-index:60; background:rgba(0,25,12,.88); border-radius:14px; padding:8px 16px; font-size:17px; color:#00ff66; border:2px solid rgba(0,255,102,.5); display:none; }  
+  #side-buttons { position:fixed; top:56px; right:14px; z-index:61; display:none; flex-direction:row; gap:6px; flex-wrap:wrap; justify-content:flex-end; max-width:210px; }  
+  .side-btn { width:42px; height:42px; border-radius:50%; background:#0a1520; border:2px solid #00d8ff; color:#00d8ff; font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center; }  
+  .side-btn:active { transform:scale(0.92); }  
+  .side-btn.exit-btn { border-color:#ff6666; color:#ff6666; }  
+  .side-btn.cam-btn { border-color:#ffcc00; color:#ffcc00; }  
+  .side-btn.radio-btn { border-color:#ff66cc; color:#ff66cc; }  
+  .side-btn.reset-btn { border-color:#00ff66; color:#00ff66; }  
+  .side-btn.pause-btn { border-color:#fff; color:#fff; }  
+  .side-btn.horn-btn { border-color:#ffaa00; color:#ffaa00; }  
+  .side-btn.ign-btn { border-color:#ff4444; color:#ff4444; }  
+  .side-btn.radio-active { background:#aa2288; color:#fff; }  
+  
+  #action-btn { position:fixed; bottom:185px; left:50%; transform:translateX(-50%); z-index:70; background:linear-gradient(180deg,#00ff66,#00aa44); border:3px solid #7fffaa; border-radius:16px; padding:14px 26px; font-size:16px; font-weight:900; color:#001a2a; cursor:pointer; box-shadow:0 5px 0 #006622; display:none; }  
+  
+  #controls-left { position:fixed; bottom:22px; left:18px; z-index:55; display:none; gap:14px; }  
+  #controls-right { position:fixed; bottom:22px; right:18px; z-index:55; display:none; flex-direction:column; gap:14px; align-items:flex-end; }  
+  .ctrl-btn { width:80px; height:80px; border-radius:50%; background:#0a1520; border:3px solid #00d8ff; color:#00e0ff; font-size:34px; font-weight:900; display:flex; align-items:center; justify-content:center; touch-action:none; cursor:pointer; }  
+  .ctrl-btn.active { transform:scale(0.94); background:#007a9a; color:#fff; }  
+  .ctrl-gas { width:96px; height:96px; font-size:38px; border-color:#00ff66; color:#00ff66; }  
+  .ctrl-gas.active { background:#007a2a; color:#fff; }  
+  .ctrl-brake { width:78px; height:78px; font-size:30px; border-color:#ff6644; color:#ff6644; }  
+  .ctrl-brake.active { background:#a02a1a; color:#fff; }  
+  
+  #walk-controls-left { position:fixed; bottom:22px; left:22px; z-index:56; display:none; width:136px; height:136px; border-radius:50%; background:rgba(0,216,255,.15); border:3px solid rgba(0,216,255,.65); touch-action:none; }  
+  #walk-joystick { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:58px; height:58px; border-radius:50%; background:#0a2540; border:2px solid #00e0ff; pointer-events:none; }  
+  #walk-controls-right { position:fixed; bottom:22px; right:22px; z-index:56; display:none; }  
+  #jump-btn { width:96px; height:96px; border-radius:50%; background:#201500; border:3px solid #ffcc00; display:flex; align-items:center; justify-content:center; color:#ffcc00; font-size:14px; font-weight:900; cursor:pointer; touch-action:none; }  
+  
+  #hint, #radio-toast { position:fixed; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.85); padding:10px 20px; border-radius:12px; font-size:15px; z-index:65; display:none; text-align:center; }  
+  #hint { bottom:135px; color:#fff; border:2px solid #00e0ff; }  
+  #radio-toast { top:105px; color:#ff66cc; border:2px solid #ff66cc; }  
+  #fuel-bar { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); width:170px; height:12px; background:rgba(0,0,0,.75); border:2px solid #00d8ff; border-radius:8px; overflow:hidden; z-index:60; display:none; }  
+  #fuel-fill { height:100%; width:100%; background:linear-gradient(90deg,#ff3333,#ffcc00,#00ff66); }  
+  #fuel-label { position:fixed; bottom:30px; left:50%; transform:translateX(-50%); font-size:10px; color:#8fd8ff; z-index:60; display:none; font-family:Arial; }  
+  
+  #pause-overlay, #bigmap, #shop-ui, #fuel-ui { position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:180; display:none; flex-direction:column; align-items:center; justify-content:center; padding:16px; }  
+  .shop-header { display:flex; justify-content:space-between; align-items:center; width:94%; max-width:860px; margin-bottom:12px; }  
+  #shop-close, #bigmap-close { background:#e60000; color:#fff; border:3px solid #ff8888; border-radius:14px; padding:12px 24px; font-size:17px; font-weight:900; cursor:pointer; box-shadow:0 0 18px rgba(255,0,0,.6); z-index:190; }  
+  #shop-close:active { transform:scale(0.94); background:#aa0000; }  
+  #shop-content { background:rgba(20,30,45,.96); border:2px solid #00d8ff; border-radius:18px; padding:16px; width:94%; max-width:860px; height:72vh; overflow-y:auto; display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }  
+  .car-card { background:rgba(35,55,80,.92); border:2px solid #2a4a6a; border-radius:14px; padding:12px; width:165px; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; }  
+  .car-card.selected { border-color:#00ff66; background:rgba(0,85,40,.65); }  
+  .car-card .car-preview { width:130px; height:80px; border-radius:8px; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; font-size:36px; }  
+  .car-card .car-name { color:#fff; font-size:13px; text-align:center; }  
+  .car-card .car-price { color:#00ff66; font-size:15px; }  
+  .car-card .car-buy-btn { background:#00c8f0; border:none; border-radius:8px; padding:8px; font-size:12px; font-weight:900; color:#001a2a; cursor:pointer; width:100%; }  
+  #car-preview-area { display:none; flex-direction:column; align-items:center; width:100%; }  
+  #car-preview-canvas { width:320px; height:180px; background:rgba(0,0,0,.6); border-radius:14px; border:2px solid #00d8ff; margin-bottom:10px; }  
+  #car-preview-colors { display:flex; gap:10px; margin:10px 0; }  
+  #car-preview-colors button { width:34px; height:34px; border-radius:50%; border:2px solid #fff; cursor:pointer; }  
+// ===== 3D-МИР, ОГРОМНЫЙ ГОРОД, МОСТ И МОДЕЛИ =====  
+var scene, camera, renderer, dirLight, hemiLight;  
+var worldGroup = new THREE.Group();  
+var citySize = 1800;  
+var roadCoords = [-600, -300, 0, 300, 600];  
+var BRIDGE_X = 0, BRIDGE_Z_START = -180, BRIDGE_Z_END = 180, BRIDGE_RAMP = 90, BRIDGE_H = 14;  
+  
+var money = 10000000;  
+var gameStarted = false, isPaused = false, inCar = false;  
+var camMode = 0, camYaw = 0, camPitch = 0.25, isDraggingCam = false, lastTouchX = 0, lastTouchY = 0;  
+  
+var CARS_DATA = [  
+  { id: 'lada', name: 'Lada Priora', price: 1500, maxSpeed: 48, accel: 26, turn: 2.3, color: 0xe6e6e6, icon: '🚗', bodyW: 2.1, bodyH: 1.35, bodyL: 4.5, sport: false },  
+  { id: 'kia', name: 'Kia Sportage 3', price: 3500, maxSpeed: 56, accel: 30, turn: 2.2, color: 0x5a3a22, icon: '🚙', bodyW: 2.3, bodyH: 1.65, bodyL: 4.8, sport: false },  
+  { id: 'tesla', name: 'Tesla Cyber-Sedan', price: 8000, maxSpeed: 72, accel: 44, turn: 2.5, color: 0x7a828a, icon: '⚡', bodyW: 2.2, bodyH: 1.3, bodyL: 4.9, sport: true },  
+  { id: 'lambo', name: 'Lamborghini Aventador', price: 25000, maxSpeed: 92, accel: 54, turn: 2.7, color: 0xffcc00, icon: '🏎️', bodyW: 2.35, bodyH: 1.12, bodyL: 4.9, sport: true },  
+  { id: 'bugatti', name: 'Bugatti Chiron', price: 50000, maxSpeed: 108, accel: 62, turn: 2.6, color: 0x0066ff, icon: '🚀', bodyW: 2.35, bodyH: 1.15, bodyL: 5.0, sport: true }  
+];  
+  
+var ownedCars = ['lada'];  
+var selectedShopCar = CARS_DATA[0];  
+var selectedShopColor = 0xe6e6e6;  
+var activeCar = null;  
+var trafficCars = [];  
+var pedestrians = [];  
+var navTarget = null;  
+var navBeacon = null;  
+  
+var player = {  
+  mesh: null,  
+  x: 18, y: 0, z: 25,  
+  yaw: 0, vy: 0, onGround: true,  
+  speed: 8.5, walkPhase: 0  
+};  
+  
+var keys = { left: false, right: false, gas: false, brake: false };  
+var joyInput = { x: 0, y: 0 };  
+  
+function createAsphaltTexture() {  
+  var c = document.createElement('canvas');  
+  c.width = 256; c.height = 256;  
+  var ctx = c.getContext('2d');  
+  ctx.fillStyle = '#26292e';  
+  ctx.fillRect(0, 0, 256, 256);  
+  for (var i = 0; i < 3000; i++) {  
+    var v = 30 + Math.floor(Math.random() * 25);  
+    ctx.fillStyle = 'rgb(' + v + ',' + v + ',' + (v + 3) + ')';  
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);  
+  }  
+  ctx.fillStyle = '#f2c94c';  
+  ctx.fillRect(125, 0, 6, 256);  
+  ctx.fillStyle = '#ffffff';  
+  ctx.fillRect(10, 0, 4, 256);  
+  ctx.fillRect(242, 0, 4, 256);  
+  var tex = new THREE.CanvasTexture(c);  
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;  
+  tex.anisotropy = 8;  
+  return tex;  
+}  
+  
+function createBuildingTexture(baseColor) {  
+  var c = document.createElement('canvas');  
+  c.width = 128; c.height = 256;  
+  var ctx = c.getContext('2d');  
+  ctx.fillStyle = baseColor;  
+  ctx.fillRect(0, 0, 128, 256);  
+  for (var y = 14; y < 245; y += 22) {  
+    for (var x = 12; x < 115; x += 24) {  
+      ctx.fillStyle = Math.random() > 0.35 ? '#a8d8ff' : '#1b2636';  
+      ctx.fillRect(x, y, 14, 14);  
+      ctx.strokeStyle = 'rgba(0,0,0,0.4)';  
+      ctx.strokeRect(x, y, 14, 14);  
+    }  
+  }  
+  var tex = new THREE.CanvasTexture(c);  
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;  
+  return tex;  
+}  
+  
+function getGroundHeight(x, z) {  
+  if (Math.abs(x - BRIDGE_X) <= 13) {  
+    if (z >= -90 && z <= 90) return BRIDGE_H;  
+    if (z >= BRIDGE_Z_START && z < -90) return ((z - BRIDGE_Z_START) / BRIDGE_RAMP) * BRIDGE_H;  
+    if (z > 90 && z <= BRIDGE_Z_END) return ((BRIDGE_Z_END - z) / BRIDGE_RAMP) * BRIDGE_H;  
+  }  
+  return 0;  
+}  
+  
+function buildCarMesh(spec, customColor) {  
+  var g = new THREE.Group();  
+  var col = customColor !== undefined ? customColor : spec.color;  
+  var bodyMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.25, metalness: 0.65 });  
+  var glassMat = new THREE.MeshStandardMaterial({ color: 0x112233, roughness: 0.1, metalness: 0.9 });  
+  var darkMat = new THREE.MeshStandardMaterial({ color: 0x181818, roughness: 0.8 });  
+  
+  var chassis = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW, spec.bodyH * 0.55, spec.bodyL), bodyMat);  
+  chassis.position.y = 0.65;  
+  chassis.castShadow = true;  
+  chassis.receiveShadow = true;  
+  g.add(chassis);  
+  
+  var cabinL = spec.sport ? spec.bodyL * 0.48 : spec.bodyL * 0.56;  
+  var cabin = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 0.86, spec.bodyH * 0.48, cabinL), glassMat);  
+  cabin.position.set(0, 0.65 + spec.bodyH * 0.46, spec.sport ? -0.15 : -0.1);  
+  cabin.castShadow = true;  
+  g.add(cabin);  
+  
+  var roof = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 0.84, 0.08, cabinL * 0.92), bodyMat);  
+  roof.position.set(0, 0.65 + spec.bodyH * 0.71, spec.sport ? -0.15 : -0.1);  
+  g.add(roof);  
+  
+  if (spec.sport) {  
+    var wing = new THREE.Mesh(new THREE.BoxGeometry(spec.bodyW * 0.92, 0.08, 0.28), darkMat);  
+    wing.position.set(0, 1.15, -spec.bodyL * 0.44);  
+    g.add(wing);  
+  }  
+  
+  var headMat = new THREE.MeshBasicMaterial({ color: 0xffffdd });  
+  var tailMat = new THREE.MeshBasicMaterial({ color: 0xff1111 });  
+  [-0.7, 0.7].forEach(function(side) {  
+    var hl = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.1), headMat);  
+    hl.position.set(side * (spec.bodyW * 0.35), 0.7, spec.bodyL * 0.5 + 0.02);  
+    g.add(hl);  
+    var tl = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.1), tailMat);  
+    tl.position.set(side * (spec.bodyW * 0.35), 0.7, -spec.bodyL * 0.5 - 0.02);  
+    g.add(tl);  
+  });  
+  
+  var wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.32, 16);  
+  wheelGeo.rotateZ(Math.PI / 2);  
+  var wheels = [];  
+  var wx = spec.bodyW * 0.48;  
+  var wz = spec.bodyL * 0.32;  
+  [[-wx, 0.42, wz], [wx, 0.42, wz], [-wx, 0.42, -wz], [wx, 0.42, -wz]].forEach(function(p) {  
+    var w = new THREE.Mesh(wheelGeo, darkMat);  
+    w.position.set(p[0], p[1], p[2]);  
+    w.castShadow = true;  
+    g.add(w);  
+    wheels.push(w);  
+  });  
+  
+  g.userData.wheels = wheels;  
+  return g;  
+}  
+  
+function buildPedestrianMesh(shirtColor) {  
+  var g = new THREE.Group();  
+  var skinMat = new THREE.MeshStandardMaterial({ color: 0xffccaa });  
+  var shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor });  
+  var pantsMat = new THREE.MeshStandardMaterial({ color: 0x223344 });  
+  
+  var body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.85, 0.35), shirtMat);  
+  body.position.y = 1.15;  
+  body.castShadow = true;  
+  g.add(body);  
+  
+  var head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), skinMat);  
+  head.position.y = 1.82;  
+  head.castShadow = true;  
+  g.add(head);  
+  
+  var legL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.75, 0.24), pantsMat);  
+  legL.position.set(-0.16, 0.38, 0);  
+  var legR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.75, 0.24), pantsMat);  
+  legR.position.set(0.16, 0.38, 0);  
+  var armL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.7, 0.18), shirtMat);  
+  armL.position.set(-0.42, 1.15, 0);  
+  var armR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.7, 0.18), shirtMat);  
+  armR.position.set(0.42, 1.15, 0);  
+  g.add(legL, legR, armL, armR);  
+  
+  g.userData.limbs = { legL: legL, legR: legR, armL: armL, armR: armR };  
+  return g;  
+}  
+  
+function initScene() {  
+  scene = new THREE.Scene();  
+  scene.background = new THREE.Color(0x87ceeb);  
+  scene.fog = new THREE.FogExp2(0x87ceeb, 0.0014);  
+  
+  camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.3, 1200);  
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });  
+  renderer.setSize(window.innerWidth, window.innerHeight);  
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));  
+  renderer.shadowMap.enabled = true;  
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;  
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;  
+  renderer.toneMappingExposure = 1.1;  
+  document.getElementById('game').appendChild(renderer.domElement);  
+  
+  hemiLight = new THREE.HemisphereLight(0xddeeff, 0x334433, 0.85);  
+  scene.add(hemiLight);  
+  
+  dirLight = new THREE.DirectionalLight(0xfff5e0, 1.45);  
+  dirLight.position.set(160, 260, 140);  
+  dirLight.castShadow = true;  
+  dirLight.shadow.mapSize.width = 2048;  
+  dirLight.shadow.mapSize.height = 2048;  
+  dirLight.shadow.camera.near = 10;  
+  dirLight.shadow.camera.far = 700;  
+  var d = 220;  
+  dirLight.shadow.camera.left = -d;  
+  dirLight.shadow.camera.right = d;  
+  dirLight.shadow.camera.top = d;  
+  dirLight.shadow.camera.bottom = -d;  
+  scene.add(dirLight);  
+  scene.add(dirLight.target);  
+  
+  buildCity();  
+  scene.add(worldGroup);  
+  
+  player.mesh = buildPedestrianMesh(0x00aaff);  
+  player.mesh.position.set(player.x, 0, player.z);  
+  scene.add(player.mesh);  
+  
+  spawnPlayerCar(CARS_DATA[0], 0xe6e6e6, 8, 25, 0);  
+  
+  navBeacon = new THREE.Mesh(  
+    new THREE.CylinderGeometry(1.5, 1.5, 160, 16, 1, true),  
+    new THREE.MeshBasicMaterial({ color: 0xffcc00, transparent: true, opacity: 0.4, side: THREE.DoubleSide })  
+  );  
+  navBeacon.visible = false;  
+  scene.add(navBeacon);  
+  
+  spawnTrafficAndPeds();  
+}  
+  
+function buildCity() {  
+  var ground = new THREE.Mesh(  
+    new THREE.PlaneGeometry(citySize, citySize).rotateX(-Math.PI / 2),  
+    new THREE.MeshStandardMaterial({ color: 0x3a6b35, roughness: 0.9 })  
+  );  
+  ground.position.y = -0.05;  
+  ground.receiveShadow = true;  
+  worldGroup.add(ground);  
+  
+  var river = new THREE.Mesh(  
+    new THREE.PlaneGeometry(citySize, 170).rotateX(-Math.PI / 2),  
+    new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.15, metalness: 0.7 })  
+  );  
+  river.position.set(0, 0.04, 0);  
+  worldGroup.add(river);  
+  
+  var roadTex = createAsphaltTexture();  
+  roadCoords.forEach(function(coord) {  
+    if (coord !== 0) {  
+      var rX = new THREE.Mesh(new THREE.BoxGeometry(citySize, 0.12, 22), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.8 }));  
+      rX.position.set(0, 0.02, coord);  
+      rX.receiveShadow = true;  
+      worldGroup.add(rX);  
+    }  
+    if (coord === 0) {  
+      var rZ1 = new THREE.Mesh(new THREE.BoxGeometry(22, 0.12, 720), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.8 }));  
+      rZ1.position.set(0, 0.02, -540);  
+      rZ1.receiveShadow = true;  
+      worldGroup.add(rZ1);  
+  
+      var rZ2 = new THREE.Mesh(new THREE.BoxGeometry(22, 0.12, 720), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.8 }));  
+// ===== УПРАВЛЕНИЕ, АВТОСАЛОН, ФИЗИКА И ЗАПУСК =====  
+function setupControls() {  
+  function bindHold(id, keyName) {  
+    var el = document.getElementById(id);  
+    if (!el) return;  
+    var onStart = function(e) { e.preventDefault(); keys[keyName] = true; el.classList.add('active'); initAudio(); };  
+    var onEnd = function(e) { e.preventDefault(); keys[keyName] = false; el.classList.remove('active'); };  
+    el.addEventListener('touchstart', onStart, { passive: false });  
+    el.addEventListener('touchend', onEnd, { passive: false });  
+    el.addEventListener('touchcancel', onEnd, { passive: false });  
+    el.addEventListener('mousedown', onStart);  
+    window.addEventListener('mouseup', onEnd);  
+  }  
+  bindHold('c-left', 'left');  
+  bindHold('c-right', 'right');  
+  bindHold('c-gas', 'gas');  
+  bindHold('c-brake', 'brake');  
+  
+  window.addEventListener('keydown', function(e) {  
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;  
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;  
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.gas = true;  
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.brake = true;  
+    if (e.code === 'Space' && !inCar && player.onGround) { player.vy = 7.5; player.onGround = false; }  
+  });  
+  window.addEventListener('keyup', function(e) {  
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;  
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;  
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.gas = false;  
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.brake = false;  
+  });  
+  
+  // Сенсорный джойстик ходьбы (Лево = -1, Право = +1)  
+  var joyZone = document.getElementById('walk-controls-left');  
+  var joyKnob = document.getElementById('walk-joystick');  
+  var joyActive = false;  
+  
+  function updateJoystick(clientX, clientY) {  
+    var rect = joyZone.getBoundingClientRect();  
+    var cx = rect.left + rect.width / 2;  
+    var cy = rect.top + rect.height / 2;  
+    var dx = clientX - cx;  
+    var dy = clientY - cy;  
+    var maxR = rect.width * 0.38;  
+    var dist = Math.hypot(dx, dy);  
+    if (dist > maxR) {  
+      dx = (dx / dist) * maxR;  
+      dy = (dy / dist) * maxR;  
+    }  
+    joyKnob.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px))';  
+    joyInput.x = dx / maxR;  
+    joyInput.y = dy / maxR;  
+  }  
+  
+  joyZone.addEventListener('touchstart', function(e) {  
+    e.preventDefault();  
+    joyActive = true;  
+    updateJoystick(e.touches[0].clientX, e.touches[0].clientY);  
+  }, { passive: false });  
+  
+  joyZone.addEventListener('touchmove', function(e) {  
+    e.preventDefault();  
+    if (joyActive) updateJoystick(e.touches[0].clientX, e.touches[0].clientY);  
+  }, { passive: false });  
+  
+  var resetJoy = function() {  
+    joyActive = false;  
+    joyInput.x = 0;  
+    joyInput.y = 0;  
+    joyKnob.style.transform = 'translate(-50%, -50%)';  
+  };  
+  joyZone.addEventListener('touchend', resetJoy);  
+  joyZone.addEventListener('touchcancel', resetJoy);  
+  
+  document.getElementById('jump-btn').addEventListener('touchstart', function(e) {  
+    e.preventDefault();  
+    if (player.onGround) { player.vy = 7.5; player.onGround = false; }  
+  }, { passive: false });  
+  
+  var gameEl = document.getElementById('game');  
+  gameEl.addEventListener('touchstart', function(e) {  
+    isDraggingCam = true;  
+    lastTouchX = e.touches[0].clientX;  
+    lastTouchY = e.touches[0].clientY;  
+  }, { passive: true });  
+  gameEl.addEventListener('touchmove', function(e) {  
+    if (!isDraggingCam) return;  
+    camYaw -= (e.touches[0].clientX - lastTouchX) * 0.007;  
+    camPitch = Math.max(0.08, Math.min(0.85, camPitch + (e.touches[0].clientY - lastTouchY) * 0.005));  
+    lastTouchX = e.touches[0].clientX;  
+    lastTouchY = e.touches[0].clientY;  
+  }, { passive: true });  
+  gameEl.addEventListener('touchend', function() { isDraggingCam = false; });  
+  
+  document.getElementById('btn-exit').onclick = toggleVehicle;  
+  document.getElementById('btn-cam').onclick = function() { camMode = (camMode + 1) % 3; };  
+  document.getElementById('btn-camreset').onclick = function() { camYaw = 0; camPitch = 0.25; };  
+  document.getElementById('btn-horn').onclick = function() {  
+    initAudio();  
+    playSoftTone(370, 0.3, 'triangle', 0.2, 0);  
+    playSoftTone(466, 0.3, 'triangle', 0.18, 0);  
+  };  
+  document.getElementById('btn-ignition').onclick = function() {  
+    if (!inCar) return;  
+    engineRunning = !engineRunning;  
+    showToast('hint', engineRunning ? '🔑 Двигатель заведён' : '🔑 Двигатель заглушен', 1500);  
+  };  
+  document.getElementById('btn-radio').onclick = function() {  
+    radioStation = (radioStation + 1) % (TRACKS.length + 1);  
+    var btn = document.getElementById('btn-radio');  
+    if (radioStation === TRACKS.length) {  
+      stopRadio();  
+      btn.classList.remove('radio-active');  
+      showToast('radio-toast', '📻 Радио выключено', 1800);  
+    } else {  
+      startRadio();  
+      btn.classList.add('radio-active');  
+      showToast('radio-toast', '🎵 ' + TRACKS[radioStation].name, 2400);  
+    }  
+  };  
+  document.getElementById('btn-pause').onclick = function() {  
+    isPaused = true;  
+    document.getElementById('pause-overlay').style.display = 'flex';  
+  };  
+  document.getElementById('btn-resume').onclick = function() {  
+    isPaused = false;  
+    document.getElementById('pause-overlay').style.display = 'none';  
+  };  
+  
+  document.querySelectorAll('.weather-btn').forEach(function(btn) {  
+    btn.onclick = function() {  
+      document.querySelectorAll('.weather-btn').forEach(function(b) { b.classList.remove('active'); });  
+      btn.classList.add('active');  
+      var m = btn.getAttribute('data-weather');  
+      if (m === 'sunny') { scene.background.setHex(0x87ceeb); scene.fog.color.setHex(0x87ceeb); dirLight.intensity = 1.45; }  
+      else if (m === 'cloudy') { scene.background.setHex(0x7d8a96); scene.fog.color.setHex(0x7d8a96); dirLight.intensity = 0.75; }  
+      else if (m === 'sunset') { scene.background.setHex(0xf48c42); scene.fog.color.setHex(0xf48c42); dirLight.intensity = 1.15; }  
+      else if (m === 'night') { scene.background.setHex(0x0b132b); scene.fog.color.setHex(0x0b132b); dirLight.intensity = 0.35; }  
+    };  
+  });  
+}  
+  
+function toggleVehicle() {  
+  if (inCar) {  
+    inCar = false;  
+    engineRunning = false;  
+    player.x = activeCar.x - Math.cos(activeCar.yaw) * 2.6;  
+    player.z = activeCar.z + Math.sin(activeCar.yaw) * 2.6;  
+    player.y = getGroundHeight(player.x, player.z);  
+    player.mesh.position.set(player.x, player.y, player.z);  
+    player.mesh.visible = true;  
+    updateHUDMode();  
+  } else if (activeCar && Math.hypot(player.x - activeCar.x, player.z - activeCar.z) < 6.5) {  
+    inCar = true;  
+    engineRunning = true;  
+    player.mesh.visible = false;  
+    startEngineAudio();  
+    updateHUDMode();  
+  } else {  
+    showToast('hint', 'Подойдите ближе к машине!', 1500);  
+  }  
+}  
+  
+function updateHUDMode() {  
+  document.getElementById('controls-left').style.display = inCar ? 'flex' : 'none';  
+  document.getElementById('controls-right').style.display = inCar ? 'flex' : 'none';  
+  document.getElementById('speed-panel').style.display = inCar ? 'block' : 'none';  
+  document.getElementById('fuel-bar').style.display = inCar ? 'block' : 'none';  
+  document.getElementById('fuel-label').style.display = inCar ? 'block' : 'none';  
+  document.getElementById('walk-controls-left').style.display = inCar ? 'none' : 'block';  
+  document.getElementById('walk-controls-right').style.display = inCar ? 'none' : 'block';  
+}  
+  
+function showToast(id, text, ms) {  
+  var el = document.getElementById(id);  
+  el.textContent = text;  
+  el.style.display = 'block';  
+  clearTimeout(el._timer);  
+  el._timer = setTimeout(function() { el.style.display = 'none'; }, ms || 2000);  
+}  
+  
+// Автосалон и рабочая красная кнопка «Закрыть»  
+function openShop() {  
+  var shopEl = document.getElementById('shop-ui');  
+  var catalog = document.getElementById('car-catalog');  
+  var preview = document.getElementById('car-preview-area');  
+  catalog.style.display = 'flex';  
+  preview.style.display = 'none';  
+  catalog.innerHTML = '';  
+  
+  CARS_DATA.forEach(function(car) {  
+    var isOwned = ownedCars.indexOf(car.id) !== -1;  
+    var card = document.createElement('div');  
+    card.className = 'car-card' + (activeCar && activeCar.spec.id === car.id ? ' selected' : '');  
+  
+    var iconDiv = document.createElement('div');  
+    iconDiv.className = 'car-preview';  
+    iconDiv.textContent = car.icon;  
+  
+    var nameDiv = document.createElement('div');  
+    nameDiv.className = 'car-name';  
+    nameDiv.textContent = car.name;  
+  
+    var priceDiv = document.createElement('div');  
+    priceDiv.className = 'car-price';  
+    priceDiv.textContent = isOwned ? 'КУПЛЕНО' : car.price.toLocaleString() + ' ₽';  
+  
+    var btn = document.createElement('button');  
+    btn.className = 'car-buy-btn';  
+    btn.type = 'button';  
+    btn.textContent = isOwned ? 'ВЫБРАТЬ' : 'ОСМОТРЕТЬ';  
+  
+    card.appendChild(iconDiv);  
+    card.appendChild(nameDiv);  
+    card.appendChild(priceDiv);  
+    card.appendChild(btn);  
+  
+    card.onclick = function() {  
+      selectedShopCar = car;  
+      selectedShopColor = car.color;  
+      catalog.style.display = 'none';  
+      preview.style.display = 'flex';  
+      document.getElementById('car-preview-name').textContent = car.name;  
+      document.getElementById('car-preview-price').textContent = isOwned ? 'В гараже' : 'Цена: ' + car.price.toLocaleString() + ' ₽';  
+  
+      var colorsDiv = document.getElementById('car-preview-colors');  
+      colorsDiv.innerHTML = '';  
+      [0xffffff, 0x111111, 0xd92626, 0x0066ff, 0xffcc00, 0x5a3a22, 0x00cc66].forEach(function(col) {  
+        var b = document.createElement('button');  
+        b.type = 'button';  
+        b.style.background = '#' + col.toString(16).padStart(6, '0');  
+        b.onclick = function() {  
+          selectedShopColor = col;  
+          drawPreviewCanvas(car, col);  
+        };  
+        colorsDiv.appendChild(b);  
+      });  
+      drawPreviewCanvas(car, selectedShopColor);  
+  
+      var buyBtn = document.getElementById('car-preview-buy');  
