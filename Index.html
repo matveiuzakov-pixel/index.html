@@ -693,9 +693,29 @@ function createWorld() {
   
   // ===== ЯМЫ =====  
   createPotholes();  
-  
-  // ===== ОБЛАКА =====  
-  for (let i = 0; i < 22; i++) createCloud(rand(-900, 900), rand(150, 280), rand(-900, 900));  
+  // ===== ОБЛАКА =====
+for (let i = 0; i < 22; i++) {
+  const cloudGroup = new THREE.Group();
+  const cloudMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.85,
+    fog: false
+  });
+  for (let p = 0; p < 6; p++) {
+    const puff = new THREE.Mesh(
+      new THREE.SphereGeometry(rand(12, 26), 8, 8),
+      cloudMat
+    );
+    puff.position.set(rand(-22, 22), rand(-4, 6), rand(-14, 14));
+    puff.scale.set(1.4, 0.75, 1.1);
+    cloudGroup.add(puff);
+  }
+  cloudGroup.position.set(rand(-900, 900), rand(150, 280), rand(-900, 900));
+  scene.add(cloudGroup);
+  if (game.clouds) game.clouds.push(cloudGroup);
+}
+
 }  
   
 /* ============ РЕКИ ============ */  
