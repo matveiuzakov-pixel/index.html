@@ -1,0 +1,2354 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>Speed Drive</title>
+
+<style>
+  :root {
+    --cyan: #79eaff;
+    --panel: rgba(9, 17, 30, .96);
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    color: #f6fbff;
+    background: #080d18;
+    font-family: Arial, Helvetica, sans-serif;
+    touch-action: none;
+  }
+
+  button, input, select { font: inherit; }
+  button { color: inherit; cursor: pointer; border: 0; }
+  .hidden { display: none !important; }
+
+  #game {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 68% 48%, #33516a 0%, #1a2a3c 48%, #080d18 100%);
+  }
+
+  #game canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .screen {
+    position: fixed;
+    z-index: 5;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Заставка */
+
+  #splash {
+    z-index: 20;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #211039, #090611 57%, #03040a);
+  }
+
+  #splashCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .splash-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    animation: splash-in 1.3s cubic-bezier(.2,.8,.2,1) both;
+  }
+
+  .kuos {
+    display: block;
+    color: #d1a0ff;
+    font-size: clamp(50px, 12vw, 120px);
+    font-weight: 1000;
+    letter-spacing: .14em;
+    text-shadow: 0 0 14px #a748ff, 0 0 48px #7425d0;
+  }
+
+  .games {
+    display: block;
+    margin-top: -4px;
+    color: #f5d3ff;
+    font-size: clamp(18px, 4vw, 36px);
+    letter-spacing: .38em;
+  }
+
+  .splash-speed {
+    margin-top: 19px;
+    font-size: clamp(22px, 4.8vw, 44px);
+    font-weight: 1000;
+    letter-spacing: .12em;
+    background: linear-gradient(90deg, #52efff, #8290ff, #ee77ff, #ffbb5c, #52efff);
+    background-size: 250% auto;
+    color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: rainbow 3s linear infinite;
+    filter: drop-shadow(0 0 14px #8f52ff88);
+  }
+
+  .skip {
+    position: absolute;
+    right: max(17px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    padding: 10px 15px;
+    border: 1px solid #c994ff66;
+    border-radius: 10px;
+    background: #211035bb;
+  }
+
+  @keyframes splash-in {
+    from { opacity: 0; transform: scale(.65); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes rainbow {
+    to { background-position: 250% center; }
+  }
+
+  /* Меню */
+
+  #menu {
+    z-index: 3;
+    justify-content: flex-start;
+    padding: 5vh 5vw;
+    background:
+      linear-gradient(90deg, #06101bea 0%, #06101bbc 43%, #06101b16 100%),
+      linear-gradient(0deg, #03081188, transparent 55%),
+      repeating-linear-gradient(155deg, transparent 0 100px, #ffffff08 101px 103px, transparent 104px 190px);
+  }
+
+  .menu-shell {
+    width: min(560px, 62vw);
+    min-width: 315px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: .2em;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    border: 1px solid #a0efff80;
+    border-radius: 13px;
+    color: #0c2734;
+    background: linear-gradient(135deg, #b0f7ff, #41c1e5);
+    box-shadow: 0 0 26px #31c8e755;
+    font-size: 22px;
+  }
+
+  .version {
+    position: absolute;
+    top: max(23px, env(safe-area-inset-top));
+    right: max(26px, env(safe-area-inset-right));
+    color: #c9d7e4;
+    font-size: 12px;
+    letter-spacing: .18em;
+  }
+
+  .eyebrow {
+    color: var(--cyan);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .3em;
+    text-transform: uppercase;
+  }
+
+  .title {
+    margin: -7px 0;
+    font-size: clamp(48px, 8vw, 90px);
+    font-weight: 950;
+    line-height: .88;
+    letter-spacing: -.065em;
+    text-shadow: 0 8px 35px #0009;
+  }
+
+  .title span {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1.5px #c9f5ff;
+  }
+
+  .description {
+    max-width: 390px;
+    margin: 0;
+    color: #bfd0df;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .menu-buttons {
+    display: grid;
+    width: min(360px, 100%);
+    gap: 9px;
+  }
+
+  .menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 50px;
+    padding: 0 17px;
+    border: 1px solid #ffffff2d;
+    border-radius: 10px;
+    background: #102135dc;
+    text-align: left;
+    font-weight: 750;
+    backdrop-filter: blur(8px);
+    transition: .16s ease;
+  }
+
+  .menu-button:hover:not(:disabled) {
+    transform: translateX(4px);
+    border-color: #7be7ffad;
+    background: #173651e8;
+  }
+
+  .menu-button.primary {
+    border-color: #8bf0ff;
+    color: #081925;
+    background: linear-gradient(105deg, #a7f4ff, #47c5e8);
+    box-shadow: 0 8px 26px #25bce544;
+  }
+
+  .menu-button:disabled {
+    opacity: .42;
+    cursor: not-allowed;
+  }
+
+  .menu-icon { font-size: 18px; }
+  .primary .menu-icon { color: #0b3345; }
+
+  #loadMessage {
+    min-height: 17px;
+    color: #c5d8e8;
+    font-size: 12px;
+  }
+
+  .hint {
+    color: #9caec1;
+    font-size: 11px;
+  }
+
+  /* Окна */
+
+  .modal {
+    position: fixed;
+    z-index: 12;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: #02070ec4;
+    backdrop-filter: blur(9px);
+  }
+
+  .panel {
+    width: min(470px, 94vw);
+    max-height: 90vh;
+    overflow: auto;
+    padding: 23px;
+    border: 1px solid #73dff455;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #122238f7, #07111ff7);
+    box-shadow: 0 25px 80px #000a;
+    touch-action: pan-y;
+  }
+
+  .panel h2 { margin: 0 0 8px; }
+  .panel p { color: #b4c4d3; font-size: 13px; line-height: 1.5; }
+
+  .label {
+    display: flex;
+    justify-content: space-between;
+    margin: 17px 0 8px;
+    color: #d9e7f2;
+    font-size: 13px;
+  }
+
+  .panel input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+  }
+
+  .panel select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #85cfe044;
+    border-radius: 9px;
+    color: white;
+    background: #11283e;
+  }
+
+  .panel-button {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 9px;
+    padding: 9px 12px;
+    border: 1px solid #ffffff24;
+    border-radius: 9px;
+    background: #193951;
+    font-weight: 750;
+  }
+
+  .panel-button.primary {
+    border: 0;
+    color: #081923;
+    background: linear-gradient(100deg, #a9f3fd, #4cc7e8);
+  }
+
+  /* Карта */
+
+  #mapModal .panel { width: min(850px, 96vw); }
+  #bigMap {
+    display: block;
+    width: 100%;
+    height: min(54vh, 450px);
+    border: 1px solid #ffffff20;
+    border-radius: 12px;
+    background: #142433;
+    touch-action: none;
+  }
+
+  .map-tools {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    margin-top: 9px;
+  }
+
+  .map-tool {
+    width: 42px;
+    height: 37px;
+    border: 1px solid #ffffff24;
+    border-radius: 9px;
+    background: #193951;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  #zoomLabel {
+    min-width: 58px;
+    color: #c3d7e7;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .map-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 9px;
+  }
+
+  .map-actions button {
+    min-height: 41px;
+    border-radius: 9px;
+    background: #193951;
+    font-size: 12px;
+    font-weight: 750;
+  }
+
+  .map-actions .resume {
+    color: #081923;
+    background: linear-gradient(100deg, #a9f3fd, #4cc7e8);
+  }
+
+  /* HUD */
+
+  #hud {
+    position: fixed;
+    z-index: 4;
+    inset: 0;
+    display: none;
+    pointer-events: none;
+  }
+
+  #hud.active { display: block; }
+
+  #mapWrap {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    width: 130px;
+    height: 130px;
+    overflow: hidden;
+    border: 1px solid #c5f4ff61;
+    border-radius: 17px;
+    background: #0a1724e8;
+    box-shadow: 0 10px 28px #0007;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  #mapCanvas { width: 100%; height: 100%; }
+
+  #hudTop {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    pointer-events: auto;
+  }
+
+  #pauseButton, .hud-small-button {
+    width: 43px;
+    height: 43px;
+    border: 1px solid #ffffff38;
+    border-radius: 12px;
+    background: #081323e8;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  .hud-card {
+    min-width: 80px;
+    padding: 8px 9px;
+    border: 1px solid #ffffff28;
+    border-radius: 11px;
+    background: #081323dc;
+    font-size: 10px;
+    backdrop-filter: blur(7px);
+  }
+
+  .hud-card strong {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 13px;
+  }
+
+  .fuel-track {
+    width: 69px;
+    height: 6px;
+    margin-top: 5px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #3a4851;
+  }
+
+  #fuelFill {
+    width: 100%;
+    height: 100%;
+    background: #68e49a;
+  }
+
+  .control {
+    position: absolute;
+    min-width: 57px;
+    min-height: 55px;
+    border: 1px solid #ffffff43;
+    border-radius: 16px;
+    background: #07111fbd;
+    box-shadow: 0 7px 20px #0006;
+    font-size: 28px;
+    font-weight: 800;
+    pointer-events: auto;
+    backdrop-filter: blur(5px);
+  }
+
+  #leftButton { left: 3vw; bottom: 5vh; }
+  #rightButton { left: calc(3vw + 67px); bottom: 5vh; }
+  #gasButton { right: 3vw; bottom: 5vh; }
+  #brakeButton { right: 3vw; bottom: calc(5vh + 64px); }
+
+  #nitroButton {
+    right: calc(3vw + 72px);
+    bottom: 5.5vh;
+    min-width: 95px;
+    min-height: 47px;
+    border-radius: 26px;
+    color: #ffd66d;
+    font-size: 13px;
+  }
+
+  #exitButton, #interactButton {
+    position: absolute;
+    top: 72px;
+    right: 3vw;
+    min-width: 103px;
+    min-height: 40px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+
+  #interactButton { top: 117px; }
+
+  #radioButton, #phoneButton {
+    position: absolute;
+    left: max(12px, env(safe-area-inset-left));
+    min-width: 82px;
+    min-height: 36px;
+    border: 1px solid #ffffff38;
+    border-radius: 10px;
+    background: #081323e8;
+    font-size: 11px;
+    font-weight: 750;
+    pointer-events: auto;
+  }
+
+  #radioButton { top: 72px; }
+  #phoneButton { top: 112px; }
+
+  #walkControls { display: none; }
+
+  #joystick {
+    position: absolute;
+    left: 5vw;
+    bottom: 4vh;
+    width: 112px;
+    height: 112px;
+    border: 2px solid #ffffff55;
+    border-radius: 50%;
+    background: #07111fbb;
+    pointer-events: auto;
+  }
+
+  #stick {
+    position: absolute;
+    top: 30px;
+    left: 30px;
+    width: 48px;
+    height: 48px;
+    border: 2px solid #ffffffc9;
+    border-radius: 50%;
+    background: #61dff1a8;
+  }
+
+  #jumpButton { right: 5vw; bottom: 4vh; }
+  #runButton { right: calc(5vw + 70px); bottom: 4vh; font-size: 12px; }
+
+  #toast {
+    position: absolute;
+    left: 50%;
+    bottom: 18vh;
+    transform: translateX(-50%);
+    padding: 9px 14px;
+    border: 1px solid #ffffff24;
+    border-radius: 10px;
+    background: #061323ed;
+    font-size: 12px;
+    font-weight: 750;
+    opacity: 0;
+    transition: opacity .2s;
+    white-space: nowrap;
+  }
+
+  #boomOverlay {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #050712;
+  }
+
+  #boomOverlay::before {
+    content: "";
+    position: absolute;
+    inset: -35%;
+    background: radial-gradient(circle, #fff9d5 0 2%, #ffb72c 4%, #f9472b 15%, #a91848 30%, transparent 55%);
+    animation: boom 1.4s ease-out both;
+  }
+
+  .boom-card {
+    position: relative;
+    width: min(530px, 90vw);
+    padding: 26px;
+    border: 1px solid #ffdc916b;
+    border-radius: 19px;
+    background: #10101bea;
+    text-align: center;
+    box-shadow: 0 0 55px #ff701f66;
+    animation: show-card .5s .65s both;
+  }
+
+  .boom-card h2 { color: #ffe4a6; }
+  .boom-card button {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 12px;
+    border-radius: 9px;
+    color: #20180c;
+    background: linear-gradient(100deg, #ffe6a5, #ff9148);
+    font-weight: 900;
+  }
+
+  @keyframes boom {
+    0% { opacity: 0; transform: scale(.1); }
+    20% { opacity: 1; transform: scale(1.15); }
+    100% { opacity: .82; transform: scale(1.5); }
+  }
+
+  @keyframes show-card {
+    from { opacity: 0; transform: translateY(20px) scale(.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media (orientation: portrait) {
+    #menu { padding-left: 6vw; }
+    .menu-shell { width: 92vw; min-width: 0; gap: 15px; }
+    .description { max-width: 330px; }
+    #mapWrap { width: 100px; height: 100px; }
+    .hud-card { min-width: 66px; padding: 6px; font-size: 9px; }
+    .hud-card strong { font-size: 11px; }
+    .control { min-width: 50px; min-height: 48px; }
+    .map-actions { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+
+<body>
+<div id="game"></div>
+
+<div id="splash" class="screen">
+  <canvas id="splashCanvas"></canvas>
+  <div class="splash-content">
+    <span class="kuos">KUOS</span>
+    <span class="games">GAMES</span>
+    <div class="splash-speed">SPEED DRIVE</div>
+  </div>
+  <button class="skip" id="skipSplash">Пропустить</button>
+</div>
+
+<div id="menu" class="screen hidden">
+  <div class="version">SPEED DRIVE · V1.0</div>
+  <div class="menu-shell">
+    <div class="brand">
+      <div class="brand-mark">🏁</div>
+      <div>KUOS <span style="color:#83e9fa">GAMES</span></div>
+    </div>
+    <div class="eyebrow">Большой город. Свободная дорога.</div>
+    <h1 class="title">SPEED<span>DRIVE</span></h1>
+    <p class="description">Исследуй город, слушай радио, изучай машины и выбирай маршруты.</p>
+    <div class="menu-buttons">
+      <button class="menu-button primary" id="newGame">
+        <span>Начать игру</span><span class="menu-icon">↗</span>
+      </button>
+      <button class="menu-button" id="continueGame" disabled>
+        <span>Продолжить</span><span class="menu-icon">▶</span>
+      </button>
+      <button class="menu-button" id="settingsButton">
+        <span>Настройки</span><span class="menu-icon">⚙</span>
+      </button>
+    </div>
+    <div id="loadMessage">Игра готова к запуску.</div>
+    <div class="hint">WASD / стрелки · E — выйти · F — взаимодействие · ESC — пауза</div>
+  </div>
+</div>
+
+<div id="settingsModal" class="modal hidden">
+  <div class="panel">
+    <h2>Настройки</h2>
+    <p>Если игра тормозит на телефоне, выбери низкое или среднее качество.</p>
+
+    <label class="label" for="volume"><span>Громкость</span><span id="volumeValue">55%</span></label>
+    <input id="volume" type="range" min="0" max="1" step=".01" value=".55">
+
+    <label class="label" for="quality"><span>Качество графики</span></label>
+    <select id="quality">
+      <option value="low">Низкое</option>
+      <option value="medium" selected>Среднее</option>
+      <option value="high">Высокое</option>
+      <option value="realistic">Реалистичное · максимум</option>
+    </select>
+
+    <button class="panel-button" id="boomButton">💥 BOOM</button>
+    <button class="panel-button primary" id="closeSettings">Готово</button>
+  </div>
+</div>
+
+<div id="pauseModal" class="modal hidden">
+  <div class="panel">
+    <h2>Пауза</h2>
+    <p>Игра приостановлена.</p>
+    <button class="panel-button primary" id="resumeButton">Продолжить</button>
+    <button class="panel-button" id="pauseMapButton">Открыть карту</button>
+    <button class="panel-button" id="saveButton">Сохранить игру</button>
+    <button class="panel-button" id="menuButton">Главное меню</button>
+  </div>
+</div>
+
+<div id="mapModal" class="modal hidden">
+  <div class="panel">
+    <h2>Большая карта города</h2>
+    <p>Перетаскивай карту, чтобы перемещаться. Масштаб меняется кнопками или колесом мыши.</p>
+    <canvas id="bigMap"></canvas>
+    <div class="map-tools">
+      <button class="map-tool" id="zoomOut">−</button>
+      <span id="zoomLabel">100%</span>
+      <button class="map-tool" id="zoomIn">+</button>
+      <button class="map-tool" id="mapCenter">◎</button>
+    </div>
+    <div class="map-actions">
+      <button class="resume" id="mapResume">Продолжить</button>
+      <button id="mapSettings">Настройки</button>
+      <button id="mapMenu">Главное меню</button>
+    </div>
+  </div>
+</div>
+
+<div id="phoneModal" class="modal hidden">
+  <div class="panel">
+    <h2>Телефон · сканер</h2>
+    <p id="scannerResult">Нажми «Сканировать», чтобы проверить ближайшую машину.</p>
+    <button class="panel-button primary" id="scanButton">Сканировать машину</button>
+    <button class="panel-button" id="closePhone">Закрыть</button>
+  </div>
+</div>
+
+<div id="radioModal" class="modal hidden">
+  <div class="panel">
+    <h2>Автомобильное радио</h2>
+    <p id="radioStatus">Радио выключено.</p>
+    <button class="panel-button primary" id="radioToggle">Включить радио</button>
+    <button class="panel-button" id="radioNext">Следующая станция</button>
+    <button class="panel-button" id="closeRadio">Закрыть</button>
+  </div>
+</div>
+
+<div id="placeModal" class="modal hidden">
+  <div class="panel">
+    <h2 id="placeTitle">Гараж</h2>
+    <div id="garageContent"></div>
+    <button class="panel-button primary" id="closePlace">Закрыть</button>
+  </div>
+</div>
+
+<div id="boomOverlay" class="hidden">
+  <div class="boom-card">
+    <h2>Поздравляем!</h2>
+    <p>Вы получили гоночный болид F1. Он добавлен в гараж.</p>
+    <button id="claimF1">Забрать болид</button>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="mapWrap"><canvas id="mapCanvas"></canvas></div>
+
+  <div id="hudTop">
+    <button id="pauseButton">Ⅱ</button>
+    <div class="hud-card">
+      <strong id="moneyText">200 ₽</strong>
+      <span id="speedText">0 км/ч</span>
+    </div>
+    <div class="hud-card">
+      <span>БЕНЗИН</span>
+      <div class="fuel-track"><div id="fuelFill"></div></div>
+    </div>
+  </div>
+
+  <button id="radioButton">♫ РАДИО</button>
+  <button id="phoneButton">▣ ТЕЛЕФОН</button>
+
+  <button id="leftButton" class="control">←</button>
+  <button id="rightButton" class="control">→</button>
+  <button id="gasButton" class="control">↑</button>
+  <button id="brakeButton" class="control">↓</button>
+  <button id="nitroButton" class="control">НИТРО 🔥</button>
+  <button id="exitButton" class="control">Выйти из авто</button>
+  <button id="interactButton" class="control">Взаимодействие</button>
+
+  <div id="walkControls">
+    <div id="joystick"><div id="stick"></div></div>
+    <button id="jumpButton" class="control">↑</button>
+    <button id="runButton" class="control">БЕГ</button>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+/* Заставка: рисунки и переход в меню не зависят от Three.js. */
+(() => {
+  const canvas = document.getElementById("splashCanvas");
+  const ctx = canvas.getContext("2d");
+  const splash = document.getElementById("splash");
+  const menu = document.getElementById("menu");
+  let done = false;
+  let raf = 0;
+  const startTime = performance.now();
+
+  function draw() {
+    const w = innerWidth;
+    const h = innerHeight;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    const t = (performance.now() - startTime) / 1000;
+    const shapes = [
+      ["circle", .14, .25, 52],
+      ["triangle", .82, .22, 61],
+      ["cross", .18, .75, 36],
+      ["rect", .8, .72, 68],
+      ["pad", .5, .15, 38],
+      ["circle", .91, .48, 26],
+      ["triangle", .08, .48, 31],
+      ["cross", .68, .87, 25]
+    ];
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(196,128,255,.9)";
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = "#a440ff";
+    ctx.shadowBlur = 20;
+
+    for (const [kind, nx, ny, size] of shapes) {
+      const x = nx * w;
+      const y = ny * h + Math.sin(t + nx * 8) * 4;
+      ctx.beginPath();
+
+      if (kind === "circle") {
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+      } else if (kind === "triangle") {
+        ctx.moveTo(x, y - size);
+        ctx.lineTo(x + size, y + size);
+        ctx.lineTo(x - size, y + size);
+        ctx.closePath();
+      } else if (kind === "cross") {
+        ctx.moveTo(x - size, y);
+        ctx.lineTo(x + size, y);
+        ctx.moveTo(x, y - size);
+        ctx.lineTo(x, y + size);
+      } else if (kind === "rect") {
+        ctx.rect(x - size, y - size * .55, size * 2, size * 1.1);
+      } else {
+        if (ctx.roundRect) ctx.roundRect(x - size, y - size * .55, size * 2, size * 1.1, 12);
+        else ctx.rect(x - size, y - size * .55, size * 2, size * 1.1);
+
+        ctx.moveTo(x - size * .62, y);
+        ctx.lineTo(x - size * .24, y);
+        ctx.moveTo(x - size * .43, y - size * .2);
+        ctx.lineTo(x - size * .43, y + size * .2);
+      }
+
+      ctx.stroke();
+
+      if (kind === "pad") {
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#e8d1ff";
+        ctx.font = "bold 12px Arial";
+        ctx.fillText("A", x + size * .3, y - 1);
+        ctx.fillText("B", x + size * .55, y + size * .2);
+        ctx.shadowBlur = 20;
+      }
+    }
+
+    ctx.restore();
+    raf = requestAnimationFrame(draw);
+  }
+
+  function finishSplash() {
+    if (done) return;
+    done = true;
+    cancelAnimationFrame(raf);
+    splash.classList.add("hidden");
+    menu.classList.remove("hidden");
+  }
+
+  document.getElementById("skipSplash").addEventListener("click", finishSplash);
+  window.addEventListener("resize", () => { if (!done) draw(); });
+  draw();
+  setTimeout(finishSplash, 3200);
+})();
+</script>
+
+<script>
+/* Игровой код. Three.js подгружается при старте с резервным CDN. */
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const gameRoot = $("game");
+  const SAVE_KEY = "speedDrive_stable_save_v1";
+
+  let THREE_REF = null;
+  let scene = null;
+  let camera = null;
+  let renderer = null;
+  let sun = null;
+  let clock = null;
+
+  let playerCar = null;
+  let player = null;
+  let playerVisual = null;
+  let carName = "Speed Coupe";
+  let carValue = 1200;
+
+  let quality = "medium";
+  let started = false;
+  let paused = false;
+  let inCar = true;
+  let money = 200;
+  let fuel = 100;
+  let speed = 0;
+  let heading = 0;
+  let cameraYaw = 0;
+  let cameraPitch = .28;
+  let jumpVelocity = 0;
+  let driftPaidAt = 0;
+  let stallMessageAt = 0;
+  let toastTimer = 0;
+
+  let audio = null;
+  let masterGain = null;
+  let engineOscillator = null;
+  let engineFilter = null;
+  let engineGain = null;
+
+  let radioOn = false;
+  let radioStation = 0;
+  let radioTimer = 0;
+  let radioIndex = 0;
+
+  let joyPointer = null;
+  let joy = { x: 0, y: 0 };
+  let cameraPointer = null;
+  let cameraX = 0;
+  let cameraY = 0;
+  let mapPointer = null;
+  let mapX = 0;
+  let mapY = 0;
+  let mapZoom = .85;
+  let mapPanX = 0;
+  let mapPanZ = 0;
+
+  const keys = Object.create(null);
+  const traffic = [];
+  const pedestrians = [];
+  const routes = [];
+  const mapRoads = [];
+  const places = [];
+  const ROAD_POINTS = [
+    [[-1200,-760],[-930,-840],[-650,-620],[-380,-700],[-90,-510],[200,-590],[480,-420],[760,-540],[1040,-360],[1240,-250],[1200,40],[1050,220],[1150,510],[900,700],[610,650],[330,850],[30,730],[-260,890],[-570,720],[-850,800],[-1120,550],[-1170,220],[-980,-60],[-1200,-390]],
+    [[-1050,-180],[-820,-40],[-590,-150],[-360,50],[-130,-70],[90,170],[330,40],[560,250],[790,120],[1030,360]],
+    [[-950,460],[-730,300],[-510,500],[-290,290],[-70,520],[160,320],[390,550],[620,350],[860,560],[1080,430]],
+    [[-770,-1120],[-600,-850],[-710,-590],[-480,-360],[-600,-110],[-390,120],[-530,360],[-310,610],[-430,930]],
+    [[390,-1200],[250,-930],[460,-680],[300,-430],[510,-180],[350,80],[560,340],[420,600],[640,850],[500,1120]],
+    [[-340,-1200],[-110,-960],[-270,-720],[-40,-470],[-210,-210],[50,40],[-120,300],[100,540],[-40,790],[180,1060]]
+  ];
+
+  const radioStations = [
+    { name: "Night Drive", notes: [110, 164.81, 220, 164.81, 130.81, 196, 261.63, 196] },
+    { name: "Neon Highway", notes: [146.83, 220, 293.66, 220, 174.61, 261.63, 349.23, 261.63] },
+    { name: "Blue Coast", notes: [98, 146.83, 196, 146.83, 123.47, 185, 246.94, 185] }
+  ];
+
+  function loadThree() {
+    if (window.THREE) return Promise.resolve(window.THREE);
+
+    $("loadMessage").textContent = "Загружаю 3D-библиотеку…";
+
+    const sources = [
+      "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js",
+      "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"
+    ];
+
+    return new Promise((resolve, reject) => {
+      let index = 0;
+
+      function tryNext() {
+        if (window.THREE) {
+          resolve(window.THREE);
+          return;
+        }
+
+        if (index >= sources.length) {
+          reject(new Error("Не удалось загрузить Three.js. Проверь интернет."));
+          return;
+        }
+
+        const script = document.createElement("script");
+        script.src = sources[index++];
+        script.onload = () => window.THREE ? resolve(window.THREE) : tryNext();
+        script.onerror = tryNext;
+        document.head.appendChild(script);
+      }
+
+      tryNext();
+    });
+  }
+
+  function showToast(text) {
+    $("toast").textContent = text;
+    $("toast").style.opacity = "1";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").style.opacity = "0", 2100);
+  }
+
+  function settingsForQuality() {
+    return {
+      ratio: quality === "low" ? 1 : quality === "medium" ? 1.25 : quality === "high" ? 1.55 : 1.75,
+      shadows: quality !== "low",
+      shadowSize: quality === "realistic" ? 2048 : quality === "high" ? 1536 : 1024,
+      exposure: quality === "realistic" ? 1.18 : quality === "high" ? 1.12 : 1.05,
+      fogFar: quality === "low" ? 1050 : quality === "medium" ? 1450 : 1900,
+      trafficCount: quality === "low" ? 7 : quality === "medium" ? 11 : 15,
+      npcCount: quality === "low" ? 8 : quality === "medium" ? 14 : 20
+    };
+  }
+
+  function mat(color, roughness = .8, metalness = 0) {
+    return new THREE_REF.MeshStandardMaterial({ color, roughness, metalness });
+  }
+
+  function box(parent, x, y, z, sx, sy, sz, material, cast = true) {
+    const mesh = new THREE_REF.Mesh(
+      new THREE_REF.BoxGeometry(sx, sy, sz),
+      material
+    );
+    mesh.position.set(x, y, z);
+    mesh.castShadow = quality !== "low" && cast;
+    mesh.receiveShadow = quality !== "low";
+    parent.add(mesh);
+    return mesh;
+  }
+
+  function initAudio() {
+    if (!audio) {
+      const AudioClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioClass) return;
+
+      audio = new AudioClass();
+      masterGain = audio.createGain();
+      masterGain.gain.value = Number($("volume").value);
+      masterGain.connect(audio.destination);
+
+      engineOscillator = audio.createOscillator();
+      engineOscillator.type = "sawtooth";
+
+      engineFilter = audio.createBiquadFilter();
+      engineFilter.type = "lowpass";
+      engineFilter.frequency.value = 300;
+
+      engineGain = audio.createGain();
+      engineGain.gain.value = 0;
+
+      engineOscillator.connect(engineFilter);
+      engineFilter.connect(engineGain);
+      engineGain.connect(masterGain);
+      engineOscillator.start();
+    }
+
+    if (audio.state === "suspended") audio.resume();
+  }
+
+  function playTone(frequency, duration, type = "sine", level = .08) {
+    initAudio();
+    if (!audio || !masterGain) return;
+
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, audio.currentTime);
+    gain.gain.setValueAtTime(level, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + duration);
+    oscillator.connect(gain);
+    gain.connect(masterGain);
+    oscillator.start();
+    oscillator.stop(audio.currentTime + duration);
+  }
+
+  function playSplashJingle() {
+    initAudio();
+    if (!audio) return;
+
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((frequency, index) => {
+      setTimeout(() => playTone(frequency, .48, "sine", .09), index * 130);
+    });
+  }
+
+  let splashSoundPlayed = false;
+  function playSplashSoundOnce() {
+    if (splashSoundPlayed) return;
+    splashSoundPlayed = true;
+    playSplashJingle();
+  }
+
+  // На мобильном браузере звук запускается после первого жеста пользователя.
+  document.addEventListener("pointerdown", playSplashSoundOnce, { once: true });
+  document.addEventListener("keydown", playSplashSoundOnce, { once: true });
+
+  function updateEngineSound(throttle) {
+    if (!audio || !engineOscillator) return;
+    const rpm = Math.abs(speed);
+
+    engineOscillator.frequency.setTargetAtTime(
+      42 + rpm * 1.5 + (throttle ? 15 : 0),
+      audio.currentTime,
+      .08
+    );
+
+    engineFilter.frequency.setTargetAtTime(
+      230 + rpm * 11,
+      audio.currentTime,
+      .1
+    );
+
+    engineGain.gain.setTargetAtTime(
+      throttle ? .045 : rpm > 1 ? .02 : .001,
+      audio.currentTime,
+      .12
+    );
+  }
+
+  function updateRadio() {
+    if (!radioOn) return;
+
+    const station = radioStations[radioStation];
+    const frequency = station.notes[radioIndex % station.notes.length];
+    radioIndex++;
+
+    playTone(frequency, .52, "triangle", .035);
+    playTone(frequency * 1.5, .3, "sine", .012);
+
+    radioTimer = setTimeout(updateRadio, 450);
+  }
+
+  function toggleRadio() {
+    initAudio();
+
+    if (radioOn) {
+      radioOn = false;
+      clearTimeout(radioTimer);
+      $("radioStatus").textContent = "Радио выключено.";
+      $("radioToggle").textContent = "Включить радио";
+    } else {
+      radioOn = true;
+      $("radioStatus").textContent = "Станция: " + radioStations[radioStation].name;
+      $("radioToggle").textContent = "Выключить радио";
+      updateRadio();
+    }
+  }
+
+  function changeStation() {
+    radioStation = (radioStation + 1) % radioStations.length;
+    radioIndex = 0;
+
+    $("radioStatus").textContent =
+      (radioOn ? "Станция: " : "Выбрана станция: ") + radioStations[radioStation].name;
+
+    if (radioOn) {
+      clearTimeout(radioTimer);
+      updateRadio();
+    }
+  }
+
+  function createCar(color = 0x21a7ca, name = "Speed Coupe", value = 1200) {
+    const car = new THREE_REF.Group();
+
+    const body = new THREE_REF.MeshPhysicalMaterial({
+      color,
+      roughness: .24,
+      metalness: .43,
+      clearcoat: .9,
+      clearcoatRoughness: .16
+    });
+
+    const glass = new THREE_REF.MeshStandardMaterial({
+      color: 0x162b3b,
+      roughness: .2,
+      metalness: .22
+    });
+
+    const tires = mat(0x101216, .95);
+    const rims = mat(0x99a9b4, .25, .72);
+    const wheels = [];
+
+    box(car, 0, .62, 0, 2.06, .6, 4.18, body);
+    box(car, 0, .95, -1.25, 1.78, .2, 1.45, body);
+    box(car, 0, .95, 1.35, 1.75, .2, 1.05, body);
+    box(car, 0, 1.08, -.03, 1.56, .48, 2.02, glass);
+    box(car, 0, 1.05, -.97, 1.59, .3, .48, glass);
+    box(car, 0, 1.04, .89, 1.59, .29, .43, glass);
+
+    box(car, 0, .5, -2.12, 1.2, .2, .08, mat(0x10171c, .55, .18));
+    box(car, 0, .37, -2.1, 1.84, .15, .18, body);
+    box(car, 0, .37, 2.1, 1.82, .15, .18, body);
+    box(car, -1.02, .41, 0, .1, .12, 2.4, mat(0x262d33));
+    box(car, 1.02, .41, 0, .1, .12, 2.4, mat(0x262d33));
+
+    for (const x of [-1.03, 1.03]) {
+      for (const z of [-1.38, 1.38]) {
+        const wheel = new THREE_REF.Mesh(
+          new THREE_REF.CylinderGeometry(.36, .36, .24, 16),
+          tires
+        );
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(x, .36, z);
+        car.add(wheel);
+        wheels.push(wheel);
+
+        const rim = new THREE_REF.Mesh(
+          new THREE_REF.CylinderGeometry(.18, .18, .25, 12),
+          rims
+        );
+        rim.rotation.z = Math.PI / 2;
+        rim.position.set(x * 1.01, .36, z);
+        car.add(rim);
+      }
+    }
+
+    box(car, -.66, .7, -2.14, .43, .14, .05,
+      new THREE_REF.MeshBasicMaterial({ color: 0xe8faff }), false);
+    box(car, .66, .7, -2.14, .43, .14, .05,
+      new THREE_REF.MeshBasicMaterial({ color: 0xe8faff }), false);
+    box(car, -.68, .67, 2.14, .4, .14, .05,
+      new THREE_REF.MeshBasicMaterial({ color: 0xff3025 }), false);
+    box(car, .68, .67, 2.14, .4, .14, .05,
+      new THREE_REF.MeshBasicMaterial({ color: 0xff3025 }), false);
+
+    const flame = new THREE_REF.Mesh(
+      new THREE_REF.ConeGeometry(.2, .7, 9),
+      new THREE_REF.MeshBasicMaterial({
+        color: 0xff7410,
+        transparent: true,
+        opacity: .9
+      })
+    );
+    flame.rotation.x = Math.PI / 2;
+    flame.position.set(0, .42, 2.4);
+    flame.visible = false;
+    car.add(flame);
+
+    car.userData.bodyMaterial = body;
+    car.userData.wheels = wheels;
+    car.userData.flame = flame;
+    car.userData.carName = name;
+    car.userData.value = value;
+    return car;
+  }
+
+  function createF1Car() {
+    const car = new THREE_REF.Group();
+    const body = new THREE_REF.MeshPhysicalMaterial({
+      color: 0x17345f,
+      roughness: .25,
+      metalness: .4,
+      clearcoat: .95
+    });
+
+    const orange = mat(0xf27b21, .3, .2);
+    const black = mat(0x111318, .8);
+    const rubber = mat(0x101010, .95);
+    const wheels = [];
+
+    box(car, 0, .52, 0, 1.2, .34, 3.8, body);
+    box(car, 0, .43, -2.3, .44, .19, 1.5, body);
+    box(car, 0, .75, -.1, .32, .05, 2.7, orange);
+    box(car, 0, .38, -3.05, 2.65, .12, .35, black);
+    box(car, 0, 1.0, 1.78, 2.1, .14, .38, black);
+    box(car, 0, 1.25, 1.84, 2.1, .08, .13, orange);
+
+    const cockpit = new THREE_REF.Mesh(
+      new THREE_REF.SphereGeometry(.4, 12, 9),
+      mat(0x18212a, .22, .3)
+    );
+    cockpit.scale.set(.75, .54, 1);
+    cockpit.position.set(0, .8, .12);
+    car.add(cockpit);
+
+    for (const x of [-.92, .92]) {
+      for (const z of [-1.95, 1.62]) {
+        const wheel = new THREE_REF.Mesh(
+          new THREE_REF.CylinderGeometry(.43, .43, .27, 14),
+          rubber
+        );
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(x, .42, z);
+        car.add(wheel);
+        wheels.push(wheel);
+      }
+    }
+
+    car.userData.bodyMaterial = body;
+    car.userData.wheels = wheels;
+    car.userData.flame = null;
+    car.userData.carName = "F1 MAX #1";
+    car.userData.value = 2500000;
+    return car;
+  }
+
+  function makeRoadTexture() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#373a3d";
+    ctx.fillRect(0, 0, 128, 128);
+
+    for (let i = 0; i < 1000; i++) {
+      const c = 35 + Math.random() * 35;
+      ctx.fillStyle = `rgba(${c},${c},${c},${Math.random() * .18})`;
+      ctx.fillRect(Math.random() * 128, Math.random() * 128, 1.4, 1.4);
+    }
+
+    const texture = new THREE_REF.CanvasTexture(canvas);
+    texture.colorSpace = THREE_REF.SRGBColorSpace;
+    texture.wrapS = THREE_REF.RepeatWrapping;
+    texture.wrapT = THREE_REF.RepeatWrapping;
+    texture.repeat.set(2, 18);
+    return texture;
+  }
+
+  function makeRoute(points, closed = false) {
+    return new THREE_REF.CatmullRomCurve3(
+      points.map(p => new THREE_REF.Vector3(p[0], 0, p[1])),
+      closed,
+      "catmullrom",
+      .18
+    );
+  }
+
+  function addRoad(curve, width, roadMaterial) {
+    const count = 160;
+    const positions = [];
+    const uvs = [];
+    const indices = [];
+    const dashPositions = [];
+    const mapPoints = [];
+
+    for (let i = 0; i <= count; i++) {
+      const t = i / count;
+      const p = curve.getPointAt(t);
+      const tangent = curve.getTangentAt(t);
+      const length = Math.max(.0001, Math.hypot(tangent.x, tangent.z));
+      const nx = -tangent.z / length;
+      const nz = tangent.x / length;
+
+      positions.push(
+        p.x + nx * width / 2, .025, p.z + nz * width / 2,
+        p.x - nx * width / 2, .025, p.z - nz * width / 2
+      );
+
+      uvs.push(0, t * 30, 1, t * 30);
+
+      if (i < count) {
+        const b = i * 2;
+        indices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+      }
+
+      if (i % 11 < 6 && i < count) {
+        const next = curve.getPointAt(Math.min(1, t + 1 / count));
+        dashPositions.push(p.x, .05, p.z, next.x, .05, next.z);
+      }
+
+      if (i % 2 === 0) mapPoints.push(p);
+    }
+
+    const geometry = new THREE_REF.BufferGeometry();
+    geometry.setAttribute("position", new THREE_REF.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("uv", new THREE_REF.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+
+    const mesh = new THREE_REF.Mesh(
+      geometry,
+      new THREE_REF.MeshStandardMaterial({
+        map: roadMaterial.map,
+        color: roadMaterial.color,
+        roughness: .96,
+        side: THREE_REF.DoubleSide
+      })
+    );
+    mesh.receiveShadow = quality !== "low";
+    scene.add(mesh);
+
+    const dashGeo = new THREE_REF.BufferGeometry();
+    dashGeo.setAttribute("position", new THREE_REF.Float32BufferAttribute(dashPositions, 3));
+    scene.add(new THREE_REF.LineSegments(
+      dashGeo,
+      new THREE_REF.LineBasicMaterial({ color: 0xe6d49a })
+    ));
+
+    mapRoads.push({ points: mapPoints, width });
+  }
+
+  function distanceFromRoad(x, z) {
+    let best = Infinity;
+
+    for (const road of mapRoads) {
+      for (let i = 0; i < road.points.length; i += 2) {
+        const p = road.points[i];
+        best = Math.min(best, Math.hypot(x - p.x, z - p.z));
+      }
+    }
+
+    return best;
+  }
+
+  function buildingTexture() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+
+    const gradient = ctx.createLinearGradient(0, 0, 128, 256);
+    gradient.addColorStop(0, "#aeb7b8");
+    gradient.addColorStop(1, "#647781");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 128, 256);
+
+    for (let y = 9; y < 252; y += 28) {
+      for (let x = 8; x < 125; x += 25) {
+        ctx.fillStyle = Math.random() > .8 ? "#e9d9a9" : "#79aabd";
+        ctx.fillRect(x, y, 15, 18);
+      }
+    }
+
+    const texture = new THREE_REF.CanvasTexture(canvas);
+    texture.colorSpace = THREE_REF.SRGBColorSpace;
+    texture.wrapS = THREE_REF.RepeatWrapping;
+    texture.wrapT = THREE_REF.RepeatWrapping;
+    return texture;
+  }
+
+  function createBuildings() {
+    const qualitySettings = settingsForQuality();
+    const palette = [0xc6bbae, 0xb7c2c4, 0xc8c7bd, 0x9ba9b5, 0xb5a590, 0x90a6b1];
+    const list = [];
+    const maxCount = quality === "low" ? 130 : quality === "medium" ? 210 : quality === "high" ? 290 : 360;
+
+    for (let x = -1450; x <= 1450 && list.length < maxCount; x += 120) {
+      for (let z = -1450; z <= 1450 && list.length < maxCount; z += 125) {
+        const bx = x + (Math.random() - .5) * 30;
+        const bz = z + (Math.random() - .5) * 30;
+
+        if (distanceFromRoad(bx, bz) < 47 || Math.random() < .14) continue;
+
+        list.push({
+          x: bx,
+          z: bz,
+          w: 28 + Math.random() * 29,
+          d: 28 + Math.random() * 30,
+          h: 18 + Math.random() * (quality === "realistic" ? 100 : 72),
+          color: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    }
+
+    const geometry = new THREE_REF.BoxGeometry(1, 1, 1);
+    const material = new THREE_REF.MeshStandardMaterial({
+      map: buildingTexture(),
+      roughness: .76,
+      metalness: .04
+    });
+    const mesh = new THREE_REF.InstancedMesh(geometry, material, list.length);
+    const temp = new THREE_REF.Object3D();
+
+    list.forEach((b, i) => {
+      temp.position.set(b.x, b.h / 2, b.z);
+      temp.scale.set(b.w, b.h, b.d);
+      temp.rotation.y = (Math.random() - .5) * .08;
+      temp.updateMatrix();
+      mesh.setMatrixAt(i, temp.matrix);
+      mesh.setColorAt(i, new THREE_REF.Color(b.color));
+    });
+
+    mesh.castShadow = qualitySettings.shadows;
+    mesh.receiveShadow = qualitySettings.shadows;
+    scene.add(mesh);
+  }
+
+  function createTrees() {
+    const spots = [];
+    const maxTrees = quality === "low" ? 180 : quality === "medium" ? 300 : 420;
+
+    for (let x = -1450; x <= 1450 && spots.length < maxTrees; x += 75) {
+      for (let z = -1450; z <= 1450 && spots.length < maxTrees; z += 82) {
+        if (Math.random() > .15 || distanceFromRoad(x, z) < 35) continue;
+        spots.push([x + Math.random() * 10, z + Math.random() * 10]);
+      }
+    }
+
+    const trunks = new THREE_REF.InstancedMesh(
+      new THREE_REF.CylinderGeometry(.18, .25, 2, 7),
+      mat(0x5a432f),
+      spots.length
+    );
+
+    const crowns = new THREE_REF.InstancedMesh(
+      new THREE_REF.SphereGeometry(1.1, 8, 7),
+      mat(0x2e7048),
+      spots.length
+    );
+
+    const temp = new THREE_REF.Object3D();
+
+    spots.forEach(([x, z], i) => {
+      temp.position.set(x, 1, z);
+      temp.scale.set(1, 1, 1);
+      temp.updateMatrix();
+      trunks.setMatrixAt(i, temp.matrix);
+
+      temp.position.set(x, 2.55, z);
+      temp.scale.set(1, 1.15, 1);
+      temp.updateMatrix();
+      crowns.setMatrixAt(i, temp.matrix);
+    });
+
+    trunks.castShadow = quality !== "low";
+    crowns.castShadow = quality !== "low";
+    scene.add(trunks, crowns);
+  }
+
+  function addPointOfInterest(x, z, name, color) {
+    const building = new THREE_REF.Group();
+    box(building, 0, 1.4, 0, 8, 2.8, 7, mat(color, .6));
+    box(building, 0, 3, 0, 5, .17, .2, mat(0xf4fbff));
+    building.position.set(x, 0, z);
+    scene.add(building);
+
+    const marker = new THREE_REF.Mesh(
+      new THREE_REF.CylinderGeometry(3, 3, .08, 24),
+      new THREE_REF.MeshBasicMaterial({ color, transparent: true, opacity: .46 })
+    );
+    marker.rotation.x = -Math.PI / 2;
+    marker.position.set(x, .08, z);
+    scene.add(marker);
+
+    places.push({
+      x, z, name,
+      color: "#" + new THREE_REF.Color(color).getHexString()
+    });
+  }
+
+  function addBridgeAndTunnel() {
+    const concrete = mat(0x626b70, .84);
+    const support = mat(0x737a7b, .87);
+
+    const bridge = new THREE_REF.Mesh(
+      new THREE_REF.BoxGeometry(300, .8, 26),
+      concrete
+    );
+    bridge.position.set(410, 12, 550);
+    bridge.castShadow = quality !== "low";
+    scene.add(bridge);
+
+    for (const x of [300, 410, 520]) {
+      const pillar = new THREE_REF.Mesh(
+        new THREE_REF.BoxGeometry(9, 12, 8),
+        support
+      );
+      pillar.position.set(x, 6, 550);
+      scene.add(pillar);
+    }
+
+    for (const side of [-1, 1]) {
+      const rail = new THREE_REF.Mesh(
+        new THREE_REF.BoxGeometry(300, 1.1, .5),
+        mat(0x39434a, .55, .15)
+      );
+      rail.position.set(410, 13, 550 + side * 12.7);
+      scene.add(rail);
+    }
+
+    addPointOfInterest(410, 550, "МОСТ", 0x36a8d2);
+
+    const tunnelRoof = new THREE_REF.Mesh(
+      new THREE_REF.BoxGeometry(120, 9, 27),
+      concrete
+    );
+    tunnelRoof.position.set(-730, 8, -100);
+    tunnelRoof.castShadow = quality !== "low";
+    scene.add(tunnelRoof);
+
+    for (const x of [-790, -670]) {
+      const wall = new THREE_REF.Mesh(
+        new THREE_REF.BoxGeometry(4, 8, 27),
+        concrete
+      );
+      wall.position.set(x, 4, -100);
+      scene.add(wall);
+    }
+
+    for (const x of [-775, -730, -685]) {
+      const lamp = new THREE_REF.Mesh(
+        new THREE_REF.SphereGeometry(.3, 7, 6),
+        new THREE_REF.MeshBasicMaterial({ color: 0xffd896 })
+      );
+      lamp.position.set(x, 5, -100);
+      scene.add(lamp);
+    }
+
+    addPointOfInterest(-730, -100, "ТОННЕЛЬ", 0x945fbd);
+  }
+
+  function createPotholes() {
+    const holeMaterial = new THREE_REF.MeshBasicMaterial({
+      color: 0x141719,
+      transparent: true,
+      opacity: .72,
+      depthWrite: false
+    });
+
+    const holes = [
+      [-420, 175], [-390, 180], [-350, 182], [780, 125],
+      [810, 132], [-580, -130], [350, -420], [90, 220],
+      [-900, 350], [620, 700]
+    ];
+
+    for (const [x, z] of holes) {
+      const hole = new THREE_REF.Mesh(
+        new THREE_REF.CircleGeometry(.8 + Math.random() * .55, 12),
+        holeMaterial
+      );
+      hole.rotation.x = -Math.PI / 2;
+      hole.scale.set(1.7, .65, 1);
+      hole.position.set(x, .055, z);
+      scene.add(hole);
+    }
+  }
+
+  function createTraffic() {
+    const colors = [
+      0xc6423b, 0xe0c443, 0x42a17a, 0x7865be,
+      0xcbd5dc, 0x26323d, 0x39a6c2, 0xb87947
+    ];
+    const count = settingsForQuality().trafficCount;
+
+    for (let i = 0; i < count; i++) {
+      const route = routes[i % routes.length];
+      const progress = (i / count + Math.random() * .02) % 1;
+      const car = createCar(colors[i % colors.length], "Машина NPC", 600 + (i % 5) * 650);
+      const point = route.getPointAt(progress);
+      const tangent = route.getTangentAt(progress);
+
+      car.position.set(point.x, .03, point.z);
+      car.rotation.y = Math.atan2(tangent.x, -tangent.z);
+      car.userData.flame.visible = false;
+      scene.add(car);
+
+      traffic.push({
+        car,
+        route,
+        progress,
+        speed: 7 + Math.random() * 8
+      });
+    }
+  }
+
+  function createPedestrians() {
+    const colors = [0xd7554c, 0x4ba27b, 0xe0b947, 0x8471bc, 0x427eaa];
+    const count = settingsForQuality().npcCount;
+
+    for (let i = 0; i < count; i++) {
+      const group = new THREE_REF.Group();
+
+      const torso = new THREE_REF.Mesh(
+        new THREE_REF.CylinderGeometry(.2, .24, .67, 8),
+        mat(colors[i % colors.length])
+      );
+      torso.position.y = .84;
+      group.add(torso);
+
+      const head = new THREE_REF.Mesh(
+        new THREE_REF.SphereGeometry(.17, 8, 7),
+        mat(0xd3a17e)
+      );
+      head.position.y = 1.33;
+      group.add(head);
+
+      const route = routes[i % routes.length];
+      const point = route.getPointAt(Math.random());
+      group.position.set(point.x + 18, 0, point.z + 15);
+      scene.add(group);
+
+      pedestrians.push({
+        group,
+        angle: Math.random() * Math.PI * 2,
+        speed: .4 + Math.random() * .5,
+        turnTime: 1 + Math.random() * 3
+      });
+    }
+  }
+
+  function createWorld() {
+    THREE_REF = window.THREE;
+    if (!THREE_REF) throw new Error("Three.js недоступен");
+
+    const settings = settingsForQuality();
+
+    scene = new THREE_REF.Scene();
+    scene.background = new THREE_REF.Color(0x91b9d2);
+    scene.fog = new THREE_REF.Fog(0x91b9d2, 330, settings.fogFar);
+
+    camera = new THREE_REF.PerspectiveCamera(63, innerWidth / innerHeight, .1, 3000);
+
+    renderer = new THREE_REF.WebGLRenderer({
+      antialias: quality !== "low",
+      powerPreference: "high-performance"
+    });
+
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, settings.ratio));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = settings.shadows;
+    renderer.shadowMap.type = THREE_REF.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE_REF.SRGBColorSpace;
+    renderer.toneMapping = THREE_REF.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = settings.exposure;
+    gameRoot.replaceChildren(renderer.domElement);
+
+    scene.add(new THREE_REF.HemisphereLight(0xd9edff, 0x36443d, 1.35));
+
+    sun = new THREE_REF.DirectionalLight(0xffe5c2, 2.05);
+    sun.position.set(-170, 250, -130);
+    sun.castShadow = settings.shadows;
+    sun.shadow.mapSize.set(settings.shadowSize, settings.shadowSize);
+    sun.shadow.camera.left = -260;
+    sun.shadow.camera.right = 260;
+    sun.shadow.camera.top = 260;
+    sun.shadow.camera.bottom = -260;
+    sun.shadow.camera.far = 900;
+    scene.add(sun);
+
+    const ground = new THREE_REF.Mesh(
+      new THREE_REF.PlaneGeometry(4300, 4300),
+      mat(0x53634c, 1)
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -.12;
+    ground.receiveShadow = settings.shadows;
+    scene.add(ground);
+
+    const roadTexture = makeRoadTexture();
+    const roadMaterial = new THREE_REF.MeshStandardMaterial({
+      map: roadTexture,
+      roughness: .96
+    });
+
+    routes.length = 0;
+    mapRoads.length = 0;
+    places.length = 0;
+    traffic.length = 0;
+    pedestrians.length = 0;
+
+    const specs = [
+      [ROAD_POINTS[0], 28, true],
+      [ROAD_POINTS[1], 20, false],
+      [ROAD_POINTS[2], 19, false],
+      [ROAD_POINTS[3], 17, false],
+      [ROAD_POINTS[4], 17, false],
+      [ROAD_POINTS[5], 17, false]
+    ];
+
+    for (const [points, width, closed] of specs) {
+      const route = makeRoute(points, closed);
+      routes.push(route);
+      addRoad(route, width, roadMaterial);
+    }
+
+    createBuildings();
+    createTrees();
+
+    addPointOfInterest(90, 70, "АЗС", 0x24a3ce);
+    addPointOfInterest(-100, 70, "ГАРАЖ", 0xe58e40);
+    addPointOfInterest(80, -100, "МАГАЗИН", 0xb66bd0);
+    addBridgeAndTunnel();
+    createPotholes();
+    createTraffic();
+    createPedestrians();
+
+    playerCar = createCar();
+    playerCar.position.set(0, 0, 10);
+    scene.add(playerCar);
+
+    player = new THREE_REF.Group();
+    playerVisual = new THREE_REF.Group();
+
+    const head = new THREE_REF.Mesh(
+      new THREE_REF.SphereGeometry(.22, 10, 9),
+      mat(0xe0b18c)
+    );
+    head.position.y = 1.43;
+    playerVisual.add(head);
+
+    const torso = new THREE_REF.Mesh(
+      new THREE_REF.CylinderGeometry(.26, .29, .69, 9),
+      mat(0x2485c7)
+    );
+    torso.position.y = .96;
+    playerVisual.add(torso);
+
+    for (const side of [-1, 1]) {
+      const leg = new THREE_REF.Mesh(
+        new THREE_REF.CylinderGeometry(.11, .12, .58, 7),
+        mat(0x30394a)
+      );
+      leg.position.set(side * .13, .34, 0);
+      playerVisual.add(leg);
+    }
+
+    player.add(playerVisual);
+    player.position.set(2.5, 0, 10);
+    player.visible = false;
+    scene.add(player);
+
+    clock = new THREE_REF.Clock();
+    $("loadMessage").textContent = "Город загружен. Можно играть.";
+  }
+
+  function applyQuality() {
+    if (!renderer || !scene) {
+      $("loadMessage").textContent = "Качество сохранится при следующем запуске.";
+      return;
+    }
+
+    const settings = settingsForQuality();
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, settings.ratio));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = settings.shadows;
+    renderer.toneMappingExposure = settings.exposure;
+    scene.fog.far = settings.fogFar;
+
+    if (sun) {
+      sun.castShadow = settings.shadows;
+      sun.shadow.mapSize.set(settings.shadowSize, settings.shadowSize);
+      if (sun.shadow.map) sun.shadow.map.dispose();
+      sun.shadow.map = null;
+    }
+
+    toast("Настройки графики применены");
+  }
+
+  function updateHud() {
+    $("moneyText").textContent = money.toLocaleString("ru-RU") + " ₽";
+    $("speedText").textContent = Math.round(Math.abs(speed) * 3.6) + " км/ч";
+    $("fuelFill").style.width = Math.max(0, fuel) + "%";
+    $("fuelFill").style.background = fuel < 20 ? "#ff514d" : "#68e49a";
+  }
+
+  function syncControls() {
+    const driving = inCar;
+
+    ["leftButton", "rightButton", "gasButton", "brakeButton", "nitroButton", "exitButton"]
+      .forEach(id => $(id).style.display = driving ? "block" : "none");
+
+    $("walkControls").style.display = driving ? "none" : "block";
+    $("interactButton").style.display = "block";
+    $("interactButton").textContent = driving ? "Место / действие" : "Взаимодействие";
+  }
+
+  function saveGame() {
+    if (!playerCar) return;
+
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        money,
+        fuel,
+        x: playerCar.position.x,
+        z: playerCar.position.z,
+        heading,
+        carName,
+        carValue,
+        color: playerCar.userData.bodyMaterial.color.getHex()
+      }));
+      $("continueGame").disabled = false;
+      showToast("Игра сохранена");
+    } catch {
+      showToast("Не получилось сохранить игру");
+    }
+  }
+
+  async function startGame(continueGame) {
+    initAudio();
+    $("newGame").disabled = true;
+    $("loadMessage").textContent = "Загружаю город…";
+
+    try {
+      await loadThree();
+
+      if (!scene) createWorld();
+
+      if (continueGame) {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch {}
+
+        if (saved) {
+          money = Number(saved.money) || 200;
+          fuel = Number.isFinite(Number(saved.fuel)) ? Number(saved.fuel) : 100;
+          carName = saved.carName || "Speed Coupe";
+          carValue = Number(saved.carValue) || 1200;
+
+          scene.remove(playerCar);
+          playerCar = carName === "F1 MAX #1"
+            ? createF1Car()
+            : createCar(saved.color || 0x21a7ca, carName, carValue);
+
+          playerCar.position.set(Number(saved.x) || 0, 0, Number(saved.z) || 10);
+          heading = Number(saved.heading) || 0;
+          playerCar.rotation.y = heading;
+          scene.add(playerCar);
+        }
+      } else {
+        money = 200;
+        fuel = 100;
+        speed = 0;
+        heading = 0;
+        carName = "Speed Coupe";
+        carValue = 1200;
+        playerCar.position.set(0, 0, 10);
+        playerCar.rotation.y = 0;
+      }
+
+      started = true;
+      paused = false;
+      inCar = true;
+      player.visible = false;
+
+      $("menu").classList.add("hidden");
+      $("hud").classList.add("active");
+      syncControls();
+      updateHud();
+      clock.getDelta();
+      playTone(660, .18, "triangle", .08);
+    } catch (error) {
+      console.error(error);
+      $("loadMessage").textContent = "Не удалось загрузить 3D. Проверь интернет и попробуй ещё раз.";
+      alert("Игра не запустилась: проверь интернет-соединение и перезагрузи страницу.");
+    } finally {
+      $("newGame").disabled = false;
+    }
+  }
+
+  function openMap() {
+    if (!started) return;
+    paused = true;
+    mapZoom = .75;
+    mapPanX = 0;
+    mapPanZ = 0;
+    $("mapModal").classList.remove("hidden");
+    requestAnimationFrame(() => drawMap($("bigMap"), true));
+  }
+
+  function resumeFromMap() {
+    $("mapModal").classList.add("hidden");
+    paused = false;
+    if (clock) clock.getDelta();
+  }
+
+  function openPause() {
+    if (!started) return;
+    paused = true;
+    $("pauseModal").classList.remove("hidden");
+  }
+
+  function returnToMenu() {
+    saveGame();
+    started = false;
+    paused = true;
+    $("hud").classList.remove("active");
+    $("pauseModal").classList.add("hidden");
+    $("mapModal").classList.add("hidden");
+    $("menu").classList.remove("hidden");
+  }
+
+  function held(...names) {
+    return names.some(name => Boolean(keys[name]));
+  }
+
+  function updateCar(dt) {
+    const gas = held("ArrowUp", "w", "gas");
+    const brake = held("ArrowDown", "s", "brake");
+    const left = held("ArrowLeft", "a", "left");
+    const right = held("ArrowRight", "d", "right");
+    const nitro = held("nitro");
+
+    if (playerCar.userData.flame) {
+      playerCar.userData.flame.visible = nitro && Math.abs(speed) > 1;
+    }
+
+    // ↑ — вперёд. ↓ — торможение, затем задний ход.
+    if (gas && fuel > 0) {
+      speed += (nitro ? 22 : 10) * dt;
+    } else if (gas && fuel <= 0 && performance.now() - stallMessageAt > 3000) {
+      stallMessageAt = performance.now();
+      showToast("Топливо закончилось — машина заглохла");
+    }
+
+    if (brake) speed -= 17 * dt;
+    speed *= Math.pow(.986, dt * 60);
+    speed = THREE_REF.MathUtils.clamp(speed, -10, nitro ? 52 : 34);
+
+    if (Math.abs(speed) > .7) {
+      const steer = (right ? 1 : 0) - (left ? 1 : 0);
+      heading += steer * dt * (speed >= 0 ? 1 : -1) *
+        Math.min(1.5, Math.abs(speed) * .05);
+    }
+
+    // Лево/право исправлены: ← рулит влево, → рулит вправо.
+    playerCar.position.x += Math.sin(heading) * speed * dt;
+    playerCar.position.z += -Math.cos(heading) * speed * dt;
+    playerCar.rotation.y = heading;
+
+    for (const wheel of playerCar.userData.wheels || []) {
+      wheel.rotation.x -= speed * dt * 1.6;
+    }
+
+    if (Math.abs(speed) > 1) {
+      fuel = Math.max(0, fuel - Math.abs(speed) * dt * .003);
+    }
+
+    if (brake && Math.abs(speed) > 17 && performance.now() - driftPaidAt > 5000) {
+      driftPaidAt = performance.now();
+      money += 170;
+      showToast("Резкая остановка · +170 ₽");
+    }
+
+    updateEngineSound(gas && fuel > 0);
+  }
+
+  function updateWalking(dt) {
+    const forward =
+      (held("w", "ArrowUp") ? 1 : 0) -
+      (held("s", "ArrowDown") ? 1 : 0) -
+      joy.y;
+
+    const side =
+      (held("d", "ArrowRight") ? 1 : 0) -
+      (held("a", "ArrowLeft") ? 1 : 0) +
+      joy.x;
+
+    const walkSpeed = held("run", "Shift") ? 8 : 4;
+    const dx = Math.sin(cameraYaw) * forward + Math.cos(cameraYaw) * side;
+    const dz = -Math.cos(cameraYaw) * forward + Math.sin(cameraYaw) * side;
+
+    player.position.x += dx * walkSpeed * dt;
+    player.position.z += dz * walkSpeed * dt;
+
+    if (Math.abs(forward) + Math.abs(side) > .05) {
+      playerVisual.rotation.y = Math.atan2(dx, dz);
+    }
+
+    if (held("jump") && player.position.y <= .01) jumpVelocity = 5.3;
+    jumpVelocity -= 14 * dt;
+    player.position.y += jumpVelocity * dt;
+
+    if (player.position.y < 0) {
+      player.position.y = 0;
+      jumpVelocity = 0;
+    }
+  }
+
+  function updateTraffic(dt) {
+    for (const item of traffic) {
+      const length = item.route.getLength();
+      item.progress = (item.progress + item.speed * dt / length) % 1;
+      const point = item.route.getPointAt(item.progress);
+      const tangent = item.route.getTangentAt(item.progress);
+
+      item.car.position.set(point.x, .03, point.z);
+      item.car.rotation.y = Math.atan2(tangent.x, -tangent.z);
+
+      for (const wheel of item.car.userData.wheels) {
+        wheel.rotation.x -= item.speed * dt;
+      }
+    }
+
+    for (const npc of pedestrians) {
+      npc.turnTime -= dt;
+
+      if (npc.turnTime <= 0) {
+        npc.angle += (Math.random() - .5) * 1.3;
+        npc.turnTime = 1 + Math.random() * 3;
+      }
+
+      npc.group.position.x += Math.cos(npc.angle) * npc.speed * dt;
+      npc.group.position.z += Math.sin(npc.angle) * npc.speed * dt;
+      npc.group.rotation.y = npc.angle;
+    }
+  }
+
+  function updateCamera() {
+    const target = inCar ? playerCar.position : player.position;
+    const direction = inCar ? heading : playerVisual.rotation.y;
+    const yaw = direction + cameraYaw;
+    const distance = inCar ? 9 : 7;
+    const horizontal = Math.cos(cameraPitch) * distance;
+
+    camera.position.set(
+      target.x + Math.sin(yaw) * horizontal,
+      target.y + 2 + Math.sin(cameraPitch) * distance,
+      target.z + Math.cos(yaw) * horizontal
+    );
+
+    camera.lookAt(target.x, target.y + (inCar ? 1.05 : 1.3), target.z);
+  }
+
+  function drawMap(canvas, large = false) {
+    if (!canvas || !playerCar || !scene) return;
+
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = rect.width;
+    const h = rect.height;
+    const width = Math.floor(w * dpr);
+    const height = Math.floor(h * dpr);
+
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+
+    const context = canvas.getContext("2d");
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    context.fillStyle = "#142430";
+    context.fillRect(0, 0, w, h);
+
+    const position = inCar ? playerCar.position : player.position;
+    const zoom = large ? mapZoom : 1.25;
+    const scale = Math.min(w, h) / (large ? 3000 : 300) * zoom;
+    const centerX = position.x + (large ? mapPanX : 0);
+    const centerZ = position.z + (large ? mapPanZ : 0);
+
+    const project = (x, z) => [
+      w / 2 + (x - centerX) * scale,
+      h / 2 + (z - centerZ) * scale
+    ];
+
+    context.fillStyle = "#344a3d";
+    for (let x = -1500; x < 1500; x += 100) {
+      for (let z = -1500; z < 1500; z += 100) {
+        const [sx, sy] = project(x + 50, z + 50);
+        const block = 55 * scale;
+        if (sx < -block || sy < -block || sx > w + block || sy > h + block) continue;
+        context.fillRect(sx - block / 2, sy - block / 2, block, block);
+      }
+    }
+
+    context.lineJoin = "round";
+    context.lineCap = "round";
+
+    for (const road of mapRoads) {
+      context.beginPath();
+      road.points.forEach((point, index) => {
+        const [x, y] = project(point.x, point.z);
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      context.strokeStyle = "#9aa5a3";
+      context.lineWidth = Math.max(2, road.width * scale);
+      context.stroke();
+
+      context.beginPath();
+      road.points.forEach((point, index) => {
+        const [x, y] = project(point.x, point.z);
+        if (index === 0) context.moveTo(x, y);
+        else context.lineTo(x, y);
+      });
+      context.strokeStyle = "#3d4a50";
+      context.lineWidth = Math.max(1, (road.width - 3) * scale);
+      context.stroke();
+    }
+
+    for (const place of places) {
+      const [x, y] = project(place.x, place.z);
+      if (x < -30 || y < -30 || x > w + 30 || y > h + 30) continue;
+      context.fillStyle = place.color;
+      context.beginPath();
+      context.arc(x, y, large ? 5 : 3.5, 0, Math.PI * 2);
+      context.fill();
+
+      if (large && x > 4 && x < w - 45 && y > 14 && y < h - 5) {
+        context.fillStyle = "#fff";
+        context.font = "11px Arial";
+        context.fillText(place.name, x + 7, y - 5);
+      }
+    }
+
+    if (large) {
+      context.fillStyle = "#e7b366";
+      for (const item of traffic) {
+        const [x, y] = project(item.car.position.x, item.car.position.z);
+        if (x >= 0 && y >= 0 && x <= w && y <= h) {
+          context.fillRect(x - 1.5, y - 1.5, 3, 3);
+        }
+      }
+    }
+
+    context.save();
+    context.translate(w / 2, h / 2);
+    context.rotate(-(inCar ? heading : playerVisual.rotation.y));
+    context.fillStyle = "#3ebaff";
+    context.beginPath();
+    context.moveTo(0, -10);
+    context.lineTo(7, 8);
+    context.lineTo(0, 5);
+    context.lineTo(-7, 8);
+    context.closePath();
+    context.fill();
+    context.restore();
+
+    if (large) $("zoomLabel").textContent = Math.round(mapZoom * 100) + "%";
+  }
+
+  function nearestNpcCar(position, maxDistance = 8) {
+    let chosen = null;
+    let best = maxDistance;
+
+    for (const item of traffic) {
+      const distance = item.car.position.distanceTo(position);
+      if (distance < best) {
+        chosen = item;
+        best = distance;
+      }
+    }
+
+    return chosen;
+  }
+
+  function scanCar() {
+    if (!playerCar || !started) {
+      $("scannerResult").textContent = "Сначала начни игру.";
+      return;
+    }
+
+    const position = inCar ? playerCar.position : player.position;
+    const npc = nearestNpcCar(position, 24);
+
+    if (npc) {
+      $("scannerResult").textContent =
+        "Машина NPC. Примерная стоимость: " +
+        (npc.car.userData.value || 800).toLocaleString("ru-RU") +
+        " ₽. Чтобы сесть, выйди из своей машины и подойди ближе.";
+    } else {
+      $("scannerResult").textContent =
+        "Ближайшая машина: " + carName + ". Оценочная стоимость: " +
+        carValue.toLocaleString("ru-RU") + " ₽.";
+    }
+  }
+
+  function openGarage() {
+    $("placeTitle").textContent = "Гараж";
+    const content = $("garageContent");
+
+    content.innerHTML = `
+      <p>Автомобиль: <b>${carName}</b><br>
+      Оценочная стоимость: ${carValue.toLocaleString("ru-RU")} ₽</p>
+      <label class="label" for="paintColor"><span>Цвет машины</span></label>
+      <input id="paintColor" type="color" value="#21a7ca">
+      <button class="panel-button" id="paintButton">Покрасить · 200 ₽</button>
+      <button class="panel-button" id="sellButton">Продать машину</button>
+      <p>При продаже начисляется примерно половина её цены.</p>
+    `;
+
+    $("paintButton").onclick = () => {
+      if (money < 200) {
+        showToast("Не хватает денег");
+        return;
+      }
+      money -= 200;
+      playerCar.userData.bodyMaterial.color.set($("paintColor").value);
+      updateHud();
+      showToast("Машина перекрашена");
+    };
+
+    $("sellButton").onclick = () => {
+      if (!inCar) {
+        showToast("Сначала сядь в машину");
+        return;
+      }
+
+      const payout = Math.max(100, Math.floor(carValue * .5));
+      money += payout;
+
+      const position = playerCar.position.clone();
+      const rotation = playerCar.rotation.y;
+      scene.remove(playerCar);
+      playerCar = createCar();
+      playerCar.position.copy(position);
+      playerCar.rotation.y = rotation;
+      scene.add(playerCar);
+
+      carName = "Speed Coupe";
+      carValue = 1200;
+      updateHud();
+      openGarage();
+      showToast("Машина продана за " + payout.toLocaleString("ru-RU") + " ₽");
+    };
+
+    $("placeModal").classList.remove("hidden");
+  }
+
+  function interact() {
+    if (!started) return;
+
+    const position = inCar ? playerCar.position : player.position;
+    let closestPlace = null;
+    let placeDistance = 16;
+
+    for (const place of places) {
+      const distance = Math.hypot(position.x - place.x, position.z - place.z);
+      if (distance < placeDistance) {
+        closestPlace = place;
+        placeDistance = distance;
+      }
+    }
+
+    if (closestPlace) {
+      if (closestPlace.name === "ГАРАЖ") {
+        openGarage();
+      } else {
+        $("placeTitle").textContent = closestPlace.name;
+        $("garageContent").innerHTML = "";
+        $("garageContent").innerHTML = closestPlace.name === "АЗС"
+          ? "<p>Заправочная станция. Топливо отображается в правом верхнем углу.</p>"
+          : "<p>Магазин одежды в городе.</p>";
+        $("placeModal").classList.remove("hidden");
+      }
+      return;
+    }
+
+    if (!inCar) {
+      const npc = nearestNpcCar(player.position, 8);
+
+      if (npc) {
+        scene.remove(playerCar);
